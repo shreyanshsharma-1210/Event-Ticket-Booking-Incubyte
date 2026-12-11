@@ -9,7 +9,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config vitest.config.ts && vitest run --config vitest.integration.config.ts",
     "test:unit": "vitest run --config vitest.config.ts",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "migrate:up": "node-pg-migrate up -m migrations --migrations-table pgmigrations",
+    "migrate:down": "node-pg-migrate down -m migrations --migrations-table pgmigrations"
   },
   "dependencies": {
     "cors": "^2.8.5",
