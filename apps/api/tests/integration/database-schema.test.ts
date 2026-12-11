@@ -1,30 +1,25 @@
 import 'dotenv/config';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { closePool, createDbPool } from '../../src/db/pool.js';
-import { runMigrationsUp } from '../../src/db/migrate.js';
-import { assertTestDatabaseUrl } from '../../src/db/test-guard.js';
 import type { Pool } from 'pg';
-
-const testDbUrl = process.env.DATABASE_URL_TEST;
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { runMigrationsUp } from '../../src/db/migrate.js';
+import { setupTestDb, teardownTestDb, truncateTestTables } from '../helpers/db.js';
 
 describe('PostgreSQL schema and migration integration', () => {
   let pool: Pool;
+  let testDbUrl: string;
 
   beforeAll(async () => {
-    assertTestDatabaseUrl(testDbUrl);
-    pool = createDbPool(testDbUrl!);
-    await runMigrationsUp(testDbUrl!);
+    const setup = await setupTestDb();
+    pool = setup.pool;
+    testDbUrl = setup.testDbUrl;
   });
 
   beforeEach(async () => {
-    assertTestDatabaseUrl(testDbUrl);
-    await pool.query('TRUNCATE TABLE bookings, events, users RESTART IDENTITY CASCADE');
+    await truncateTestTables(pool);
   });
 
   afterAll(async () => {
-    if (pool) {
-      await closePool(pool);
-    }
+    await teardownTestDb(pool);
   });
 
   it('connects to PostgreSQL and executes a basic query', async () => {
@@ -33,7 +28,7 @@ describe('PostgreSQL schema and migration integration', () => {
   });
 
   it('runs migrations idempotently when invoked repeatedly', async () => {
-    await expect(runMigrationsUp(testDbUrl!)).resolves.not.toThrow();
+    await expect(runMigrationsUp(testDbUrl)).resolves.not.toThrow();
   });
 
   it('creates users, events, and bookings tables with expected columns and types', async () => {
