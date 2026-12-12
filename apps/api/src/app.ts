@@ -4,6 +4,10 @@ import type { Pool } from 'pg';
 import { getDefaultPool } from './db/pool.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import {
+  createBookingsRouter,
+  createEventBookingRouter,
+} from './modules/bookings/bookings.routes.js';
 import { createEventsRouter } from './modules/events/events.routes.js';
 
 /**
@@ -22,6 +26,8 @@ export function createApp(pool?: Pool): express.Express {
 
   app.use('/api/auth', createAuthRouter(dbPool));
   app.use('/api/events', createEventsRouter(dbPool));
+  app.use('/api/events', createEventBookingRouter(dbPool));
+  app.use('/api/bookings', createBookingsRouter(dbPool));
 
   app.use(errorHandler);
 
