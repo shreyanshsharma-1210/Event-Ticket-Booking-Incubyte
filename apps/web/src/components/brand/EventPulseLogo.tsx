@@ -16,6 +16,13 @@ const SIZE_MAP = {
   xl: { icon: 72, text: 'text-4xl' },
 };
 
+const IMG_HEIGHT_MAP = {
+  sm: 'h-7',
+  md: 'h-9',
+  lg: 'h-12',
+  xl: 'h-16',
+};
+
 export function EventPulseLogo({
   variant = 'full',
   size = 'md',
@@ -76,9 +83,26 @@ export function EventPulseLogo({
     );
   }
 
+  if (variant === 'full') {
+    return (
+      <span
+        className={`inline-flex items-center leading-none ${
+          isLight
+            ? 'rounded-full bg-[#090909] px-3 py-1 border border-[var(--ep-border-strong)]'
+            : ''
+        } ${className}`}
+      >
+        <img
+          src="/brand/evenue-logo.png"
+          alt="Evenue"
+          className={`${IMG_HEIGHT_MAP[size]} w-auto object-contain select-none`}
+        />
+      </span>
+    );
+  }
+
   return (
     <span className={`inline-flex items-center gap-2.5 leading-none ${className}`}>
-      {variant === 'full' && monogram}
       <span
         className={`font-display ${text} font-semibold tracking-tight leading-none`}
         style={{ color: wordmarkColor }}

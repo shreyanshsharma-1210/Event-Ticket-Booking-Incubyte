@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="apps/web/public/brand/logo-dark.svg" alt="Evenue Logo" width="220" />
+<img src="apps/web/public/brand/evenue-logo.png" alt="Evenue Logo" width="240" />
 
 <h3>Discover events. Book tickets. Experience more.</h3>
 
@@ -240,10 +240,10 @@ Interactive OpenAPI / Swagger documentation is available locally when the backen
 
 ---
 
-## 13. Demo Video
+## 13. Project Demo
 
-- **Local Recording:** `submission-assets/evenue-assessment-demo.mp4` (`1920×1080`, `30 FPS`, excluded from Git via `.gitignore`).
-- **Hosted Link:** `[Pending upload — share link to be added separately]`
+- **Watch on Google Drive:** [Evenue Assessment Demo Video](https://drive.google.com/file/d/13sQRGou5mvJIVSqP9f6GuCtG1i_MaSNd/view?usp=sharing)
+- **Repository Video Asset:** [`submission-assets/polished/evenue-assessment-demo-final.mp4`](submission-assets/polished/evenue-assessment-demo-final.mp4) (`7.00 MB`, `1920×1080`, `30 FPS`)
 
 ---
 

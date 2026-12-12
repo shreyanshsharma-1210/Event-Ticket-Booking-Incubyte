@@ -55,7 +55,11 @@ describe('Phase 2 — Brand, Theme, Profile & Settings', () => {
       </>,
     );
 
-    expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole('img', { name: 'Evenue' })).toHaveAttribute(
+      'src',
+      '/brand/evenue-logo.png',
+    );
+    expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(1);
     expect(container.querySelector('.animate-spin')).toBeNull();
     expect(screen.getByText('Find your scene. Discover. Book. Experience.')).toBeInTheDocument();
     expect(screen.getByText('Finding events near you')).toBeInTheDocument();
