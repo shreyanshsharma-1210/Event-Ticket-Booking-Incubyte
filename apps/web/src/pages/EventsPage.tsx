@@ -1,17 +1,33 @@
 import { Sparkles } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { EventCard } from '../components/events/EventCard';
+import { EventSearchBar } from '../components/events/EventSearchBar';
 import { Alert } from '../components/ui/Alert';
 import { Spinner } from '../components/ui/Spinner';
 import { useAuth } from '../contexts/AuthContext';
 import { getErrorMessage } from '../services/apiClient';
-import { fetchUpcomingEvents } from '../services/eventsService';
+import {
+  type EventSearchFilters,
+  fetchUpcomingEvents,
+  searchUpcomingEvents,
+} from '../services/eventsService';
 import type { EventItem } from '../types/api';
+
+const EMPTY_FILTERS: EventSearchFilters = {
+  name: '',
+  venue: '',
+  category: '',
+  startDate: '',
+  endDate: '',
+  minPrice: '',
+  maxPrice: '',
+};
 
 export function EventsPage() {
   const { token, logout } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [filters, setFilters] = useState<EventSearchFilters>(EMPTY_FILTERS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,6 +48,26 @@ export function EventsPage() {
   useEffect(() => {
     void loadEvents();
   }, [loadEvents]);
+
+  const handleSearch = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const list = await searchUpcomingEvents(token, filters, logout);
+      setEvents(list);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setFilters(EMPTY_FILTERS);
+    void loadEvents();
+  };
 
   const featured = events[0];
 
@@ -71,12 +107,19 @@ export function EventsPage() {
         </div>
       </section>
 
+      <EventSearchBar
+        filters={filters}
+        onChange={setFilters}
+        onSubmit={handleSearch}
+        onReset={handleReset}
+      />
+
       {loading && <Spinner label="Loading upcoming events..." />}
       {error && <Alert variant="error">{error}</Alert>}
 
       {!loading && !error && events.length === 0 && (
         <div className="rounded-2xl border border-slate-800 bg-[#111827] p-10 text-center text-slate-400">
-          No upcoming events found. Check back soon!
+          No upcoming events found. Try adjusting your filters or check back soon!
         </div>
       )}
 
