@@ -11,6 +11,18 @@ export interface EventSearchFilters {
   maxPrice?: string;
 }
 
+export interface CreateEventPayload {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  eventDate: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+export type UpdateEventPayload = Partial<CreateEventPayload>;
+
 export async function fetchUpcomingEvents(
   token: string,
   onUnauthorized?: () => void,
@@ -47,4 +59,60 @@ export async function searchUpcomingEvents(
     onUnauthorized,
   });
   return data.events;
+}
+
+export async function createEvent(
+  token: string,
+  payload: CreateEventPayload,
+  onUnauthorized?: () => void,
+): Promise<EventItem> {
+  const data = await apiRequest<{ event: EventItem }>('/events', {
+    method: 'POST',
+    token,
+    body: payload,
+    onUnauthorized,
+  });
+  return data.event;
+}
+
+export async function updateEvent(
+  token: string,
+  eventId: string,
+  payload: UpdateEventPayload,
+  onUnauthorized?: () => void,
+): Promise<EventItem> {
+  const data = await apiRequest<{ event: EventItem }>(`/events/${eventId}`, {
+    method: 'PUT',
+    token,
+    body: payload,
+    onUnauthorized,
+  });
+  return data.event;
+}
+
+export async function deleteEvent(
+  token: string,
+  eventId: string,
+  onUnauthorized?: () => void,
+): Promise<void> {
+  await apiRequest<{ message: string }>(`/events/${eventId}`, {
+    method: 'DELETE',
+    token,
+    onUnauthorized,
+  });
+}
+
+export async function addSeatsToEvent(
+  token: string,
+  eventId: string,
+  seats: number,
+  onUnauthorized?: () => void,
+): Promise<EventItem> {
+  const data = await apiRequest<{ event: EventItem }>(`/events/${eventId}/add-seats`, {
+    method: 'POST',
+    token,
+    body: { seats },
+    onUnauthorized,
+  });
+  return data.event;
 }
