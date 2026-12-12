@@ -5,8 +5,9 @@ import { Alert } from '../components/ui/Alert';
 import { Spinner } from '../components/ui/Spinner';
 import { useAuth } from '../contexts/AuthContext';
 import { getErrorMessage } from '../services/apiClient';
+import { bookEventTickets } from '../services/bookingsService';
 import { fetchUpcomingEvents } from '../services/eventsService';
-import type { EventItem } from '../types/api';
+import type { BookingItem, EventItem } from '../types/api';
 import { formatEventDate, isEventStarted } from '../utils/dates';
 import { calculateTotalCents, formatCents, formatPrice } from '../utils/money';
 
@@ -20,6 +21,9 @@ export function EventDetailPage() {
   const [loading, setLoading] = useState(!stateEvent);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [quantityRaw, setQuantityRaw] = useState('1');
+  const [submitting, setSubmitting] = useState(false);
+  const [bookError, setBookError] = useState<string | null>(null);
+  const [confirmedBooking, setConfirmedBooking] = useState<BookingItem | null>(null);
 
   useEffect(() => {
     if (stateEvent || !token || !id) return;
@@ -74,6 +78,25 @@ export function EventDetailPage() {
   const validQuantity = isWholePositive ? parsedQty : 0;
   const totalCents = calculateTotalCents(event.ticketPrice, validQuantity);
 
+  const handleConfirmBooking = async () => {
+    if (!token || unavailable || qtyError || submitting) return;
+    setSubmitting(true);
+    setBookError(null);
+    setConfirmedBooking(null);
+    try {
+      const booking = await bookEventTickets(token, event.id, validQuantity, logout);
+      setConfirmedBooking(booking);
+      setEvent((prev) =>
+        prev ? { ...prev, seatsAvailable: Math.max(0, prev.seatsAvailable - booking.tickets) } : prev,
+      );
+      setQuantityRaw('1');
+    } catch (err) {
+      setBookError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Link to="/" className="inline-block text-sm font-semibold text-slate-400 hover:text-[#C7F464]">
@@ -115,6 +138,17 @@ export function EventDetailPage() {
         <aside className="rounded-3xl border border-slate-800 bg-[#111827] p-6 space-y-5 h-fit">
           <h2 className="text-lg font-bold text-white">Booking Summary</h2>
 
+          {confirmedBooking && (
+            <Alert variant="success">
+              Booking confirmed! {confirmedBooking.tickets} ticket(s) — Total{' '}
+              {formatPrice(confirmedBooking.totalPrice)}.{' '}
+              <Link to="/bookings" className="font-bold underline">
+                View My Bookings
+              </Link>
+            </Alert>
+          )}
+          {bookError && <Alert variant="error">{bookError}</Alert>}
+
           <div className="flex items-center justify-between text-sm">
             <span className="text-slate-400">Price per ticket</span>
             <span className="font-semibold text-white">{formatPrice(event.ticketPrice)}</span>
@@ -129,7 +163,9 @@ export function EventDetailPage() {
                 type="button"
                 aria-label="Decrease tickets"
                 disabled={unavailable || parsedQty <= 1}
-                onClick={() => setQuantityRaw(String(Math.max(1, (isWholePositive ? parsedQty : 1) - 1)))}
+                onClick={() =>
+                  setQuantityRaw(String(Math.max(1, (isWholePositive ? parsedQty : 1) - 1)))
+                }
                 className="rounded-xl border border-slate-700 p-2.5 text-slate-200 hover:bg-slate-800 disabled:opacity-40"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
@@ -172,10 +208,17 @@ export function EventDetailPage() {
 
           <button
             type="button"
-            disabled={unavailable || Boolean(qtyError)}
+            disabled={unavailable || Boolean(qtyError) || submitting}
+            onClick={() => void handleConfirmBooking()}
             className="w-full rounded-xl bg-[#C7F464] px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-[#d6f887] disabled:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed"
           >
-            {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Confirm Booking'}
+            {submitting
+              ? 'Booking...'
+              : started
+                ? 'Event Started'
+                : soldOut
+                  ? 'Sold Out'
+                  : 'Confirm Booking'}
           </button>
         </aside>
       </div>
