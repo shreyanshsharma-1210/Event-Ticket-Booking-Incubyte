@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../../src/contexts/AuthContext';
@@ -72,9 +72,10 @@ describe('Feature 5 — Event discovery & event cards', () => {
       expect(screen.getByRole('heading', { name: 'Neon Symphony' })).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/Bengaluru Dome/)).toBeInTheDocument();
-    expect(screen.getByText(/\$49\.99/)).toBeInTheDocument();
-    expect(screen.getByText(/25 seats left/i)).toBeInTheDocument();
+    const grid = screen.getByRole('region', { name: /upcoming events/i });
+    expect(within(grid).getByText(/Bengaluru Dome/)).toBeInTheDocument();
+    expect(within(grid).getByText(/\$49\.99/)).toBeInTheDocument();
+    expect(within(grid).getByText(/25 seats left/i)).toBeInTheDocument();
 
     const bookLink = screen.getByRole('link', { name: /book neon symphony/i });
     expect(bookLink).toHaveAttribute('href', '/events/e1');
