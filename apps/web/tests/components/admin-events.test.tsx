@@ -41,6 +41,30 @@ describe('Feature 10 — Admin event management', () => {
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         ),
       )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            overview: {
+              totalEvents: 1,
+              upcomingEvents: 1,
+              soldOutEvents: 0,
+              totalBookings: 0,
+              confirmedBookings: 0,
+              cancelledBookings: 0,
+              totalTicketsBooked: 0,
+              confirmedSalesTotal: 0,
+              eventBookingCounts: {},
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ bookings: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
       // Create event
       .mockResolvedValueOnce(
         new Response(
@@ -162,6 +186,30 @@ describe('Feature 10 — Admin event management', () => {
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            overview: {
+              totalEvents: 1,
+              upcomingEvents: 1,
+              soldOutEvents: 0,
+              totalBookings: 0,
+              confirmedBookings: 0,
+              cancelledBookings: 0,
+              totalTicketsBooked: 0,
+              confirmedSalesTotal: 0,
+              eventBookingCounts: {},
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ bookings: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
       )
       .mockResolvedValueOnce(
         new Response(

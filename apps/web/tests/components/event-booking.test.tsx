@@ -62,11 +62,19 @@ describe('Feature 8 — Booking & confirmation', () => {
     });
 
     await user.click(screen.getByRole('button', { name: /increase tickets/i }));
+    await user.click(screen.getByRole('button', { name: /^book tickets$/i }));
+
+    // Review dialog open, POST /book NOT called yet
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(/review your booking/i)).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    // Click Confirm Booking inside the review dialog
     const confirmBtn = screen.getByRole('button', { name: /confirm booking/i });
     await user.click(confirmBtn);
 
-    // Button disabled while in-flight
-    expect(screen.getByRole('button', { name: /booking/i })).toBeDisabled();
+    // Button disabled with compact action-loading state while in-flight
+    expect(screen.getByRole('button', { name: /confirming/i })).toBeDisabled();
 
     resolveBooking(
       new Response(
@@ -88,8 +96,11 @@ describe('Feature 8 — Booking & confirmation', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/booking confirmed/i);
+      expect(screen.getByRole('dialog')).toHaveTextContent(/booking confirmed/i);
+      expect(screen.getByTestId('booking-success-checkmark')).toBeInTheDocument();
     });
+    expect(screen.getByRole('button', { name: /view ticket/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /done/i })).toBeInTheDocument();
     expect(screen.getByText(/8 seats currently available/i)).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledWith(
       expect.stringMatching(/\/events\/e1\/book$/),
@@ -102,7 +113,56 @@ describe('Feature 8 — Booking & confirmation', () => {
     fetchSpy.mockRestore();
   });
 
-  it('displays backend error message when booking fails (e.g., insufficient seats)', async () => {
+  it('cancelling the review dialog does not create a booking', async () => {
+    seedSession();
+    const user = userEvent.setup();
+    const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          events: [
+            {
+              id: 'e1',
+              eventCode: 'CON-1',
+              name: 'Neon Symphony',
+              venue: 'Bengaluru Dome',
+              category: 'concert',
+              eventDate: future,
+              ticketPrice: 25,
+              seatsAvailable: 10,
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/events/e1']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/events/:id" element={<EventDetailPage />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Neon Symphony' })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /^book tickets$/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^cancel$/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    fetchSpy.mockRestore();
+  });
+
+  it('displays backend error message and refreshes availability when booking fails', async () => {
     seedSession();
     const user = userEvent.setup();
     const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
@@ -138,6 +198,25 @@ describe('Feature 8 — Booking & confirmation', () => {
           }),
           { status: 409, headers: { 'Content-Type': 'application/json' } },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            events: [
+              {
+                id: 'e1',
+                eventCode: 'CON-1',
+                name: 'Neon Symphony',
+                venue: 'Bengaluru Dome',
+                category: 'concert',
+                eventDate: future,
+                ticketPrice: 25,
+                seatsAvailable: 2,
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
       );
 
     render(
@@ -154,10 +233,12 @@ describe('Feature 8 — Booking & confirmation', () => {
       expect(screen.getByRole('heading', { name: 'Neon Symphony' })).toBeInTheDocument();
     });
 
+    await user.click(screen.getByRole('button', { name: /^book tickets$/i }));
     await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(/exceeds available seats/i);
+      expect(screen.getByText(/2 seats currently available/i)).toBeInTheDocument();
     });
 
     fetchSpy.mockRestore();

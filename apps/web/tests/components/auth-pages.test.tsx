@@ -40,13 +40,22 @@ describe('Feature 3 — Authentication pages & session management', () => {
     // Client-side validation error for short password
     await user.type(screen.getByLabelText(/full name/i), 'Jane Doe');
     await user.type(screen.getByLabelText(/email/i), 'jane@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'short');
+    await user.type(screen.getByLabelText(/^password$/i), 'short');
+    await user.type(screen.getByLabelText(/^confirm password$/i), 'short');
     await user.click(screen.getByRole('button', { name: /create account/i }));
-    expect(screen.getByRole('alert')).toHaveTextContent(/at least 8 characters/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/between 8 and 12 characters/i);
+
+    // Confirm password mismatch check
+    await user.clear(screen.getByLabelText(/^password$/i));
+    await user.type(screen.getByLabelText(/^password$/i), 'StrongP@ss12');
+    await user.clear(screen.getByLabelText(/^confirm password$/i));
+    await user.type(screen.getByLabelText(/^confirm password$/i), 'Mismatch1!');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/passwords do not match/i);
 
     // Valid registration
-    await user.clear(screen.getByLabelText(/password/i));
-    await user.type(screen.getByLabelText(/password/i), 'StrongPass123!');
+    await user.clear(screen.getByLabelText(/^confirm password$/i));
+    await user.type(screen.getByLabelText(/^confirm password$/i), 'StrongP@ss12');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {

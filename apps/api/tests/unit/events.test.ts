@@ -81,7 +81,17 @@ describe('Events validation unit tests', () => {
     expect(valid.minPrice).toBe(10);
     expect(valid.maxPrice).toBe(100);
 
-    expect(() => searchEventsQuerySchema.parse({ minPrice: '100', maxPrice: '50' })).toThrow();
+    // Equal min & max and whitespace-only empty values
+    expect(searchEventsQuerySchema.parse({ minPrice: '100', maxPrice: '100' }).minPrice).toBe(100);
+    expect(
+      searchEventsQuerySchema.parse({ minPrice: '   ', maxPrice: '300' }).minPrice,
+    ).toBeUndefined();
+
+    expect(() => searchEventsQuerySchema.parse({ minPrice: '300', maxPrice: '100' })).toThrow(
+      /Minimum price cannot be greater than maximum price/,
+    );
+    expect(() => searchEventsQuerySchema.parse({ minPrice: '-5' })).toThrow();
+    expect(() => searchEventsQuerySchema.parse({ minPrice: 'abc' })).toThrow();
     expect(() =>
       searchEventsQuerySchema.parse({
         startDate: '2026-12-30T00:00:00.000Z',

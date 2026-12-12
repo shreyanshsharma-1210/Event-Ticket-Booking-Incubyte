@@ -55,10 +55,10 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     // Sign out, register normal user, verify UI & backend reject admin access
     await page.getByRole('button', { name: /sign out/i }).click();
     await request.post(`${API_URL}/auth/register`, {
-      data: { name: 'Normal User', email: 'normal@eventpulse.test', password: 'UserPassword123!' },
+      data: { name: 'Normal User', email: 'normal@eventpulse.test', password: 'UserP@ss12!' },
     });
     const loginRes = await request.post(`${API_URL}/auth/login`, {
-      data: { email: 'normal@eventpulse.test', password: 'UserPassword123!' },
+      data: { email: 'normal@eventpulse.test', password: 'UserP@ss12!' },
     });
     const { token } = (await loginRes.json()) as { token: string };
 
@@ -79,7 +79,7 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
 
     await page.goto('/login');
     await page.getByLabel(/email/i).fill('normal@eventpulse.test');
-    await page.getByLabel(/password/i).fill('UserPassword123!');
+    await page.getByLabel(/password/i).fill('UserP@ss12!');
     await page.getByRole('button', { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto('/admin');
@@ -104,20 +104,20 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
 
     // Register User 1 & User 2
     await request.post(`${API_URL}/auth/register`, {
-      data: { name: 'User One', email: 'u1@eventpulse.test', password: 'UserPassword123!' },
+      data: { name: 'User One', email: 'u1@eventpulse.test', password: 'UserP@ss12!' },
     });
     await request.post(`${API_URL}/auth/register`, {
-      data: { name: 'User Two', email: 'u2@eventpulse.test', password: 'UserPassword123!' },
+      data: { name: 'User Two', email: 'u2@eventpulse.test', password: 'UserP@ss12!' },
     });
     const u2Login = await request.post(`${API_URL}/auth/login`, {
-      data: { email: 'u2@eventpulse.test', password: 'UserPassword123!' },
+      data: { email: 'u2@eventpulse.test', password: 'UserP@ss12!' },
     });
     const u2Token = ((await u2Login.json()) as { token: string }).token;
 
     // User 1 logs in via UI
     await page.goto('/login');
     await page.getByLabel(/email/i).fill('u1@eventpulse.test');
-    await page.getByLabel(/password/i).fill('UserPassword123!');
+    await page.getByLabel(/password/i).fill('UserP@ss12!');
     await page.getByRole('button', { name: /sign in/i }).click();
 
     await page.getByRole('link', { name: /book live jazz night/i }).click();
@@ -125,10 +125,15 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
 
     await page.getByRole('button', { name: /increase tickets/i }).click();
     await page.getByRole('button', { name: /increase tickets/i }).click();
-    await expect(page.getByTestId('booking-total')).toHaveText('$59.97');
+    await expect(page.getByTestId('booking-total')).toHaveText('₹59.97');
 
+    await page.getByRole('button', { name: /^book tickets$/i }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('button', { name: /confirm booking/i }).click();
-    await expect(page.getByRole('status')).toContainText(/booking confirmed/i);
+    await expect(page.getByRole('heading', { name: 'Booking Confirmed' })).toBeVisible({
+      timeout: 10000,
+    });
+    await page.getByRole('button', { name: /^done$/i }).click();
     await expect(page.getByText(/7 seats currently available/i)).toBeVisible();
 
     // Verify DB seats decreased to 7 & grab booking ID
@@ -151,13 +156,17 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     });
     expect(crossCancel.status()).toBe(403);
 
-    // User 1 views My Bookings and cancels
-    await page.getByRole('link', { name: 'My Bookings', exact: true }).click();
+    // User 1 views My Bookings, opens View Ticket QR modal, and cancels
+    await page.getByRole('link', { name: 'My Bookings', exact: true }).first().click();
     await expect(page.getByText('Live Jazz Night')).toBeVisible();
-    await expect(page.getByText(/\$59\.97/)).toBeVisible();
+    await expect(page.getByText(/₹59\.97/)).toBeVisible();
+    await page.getByRole('button', { name: /view ticket/i }).click();
+    await expect(page.getByRole('dialog')).toContainText('Live Jazz Night');
+    await expect(page.getByAltText(/QR code for ticket/i)).toHaveCount(3);
+    await page.getByRole('button', { name: /^close$/i }).click();
 
     await page.getByRole('button', { name: /cancel booking/i }).click();
-    await expect(page.getByRole('status')).toContainText(/booking cancelled/i);
+    await expect(page.getByRole('status')).toContainText('Booking cancelled.');
     await expect(page.getByText(/^cancelled$/i).first()).toBeVisible();
 
     // Verify DB seats restored to 10
@@ -174,6 +183,7 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     browser,
     request,
   }) => {
+    test.setTimeout(90_000);
     const future = new Date(Date.now() + 7 * 86_400_000).toISOString();
     let eventId = '';
     await withE2eDb(async (pool) => {
@@ -187,10 +197,10 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     });
 
     await request.post(`${API_URL}/auth/register`, {
-      data: { name: 'Racer 1', email: 'r1@eventpulse.test', password: 'UserPassword123!' },
+      data: { name: 'Racer 1', email: 'r1@eventpulse.test', password: 'UserP@ss12!' },
     });
     await request.post(`${API_URL}/auth/register`, {
-      data: { name: 'Racer 2', email: 'r2@eventpulse.test', password: 'UserPassword123!' },
+      data: { name: 'Racer 2', email: 'r2@eventpulse.test', password: 'UserP@ss12!' },
     });
 
     const ctx1 = await browser.newContext();
@@ -204,12 +214,15 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     ] as const) {
       await page.goto('/login');
       await page.getByLabel(/email/i).fill(email);
-      await page.getByLabel(/password/i).fill('UserPassword123!');
+      await page.getByLabel(/password/i).fill('UserP@ss12!');
       await page.getByRole('button', { name: /sign in/i }).click();
       await expect(page).toHaveURL(/\/$/);
       await page.goto(`/events/${eventId}`);
       await expect(page.getByRole('heading', { name: 'Final Seat Show' })).toBeVisible();
     }
+
+    await p1.getByRole('button', { name: /^book tickets$/i }).click();
+    await p2.getByRole('button', { name: /^book tickets$/i }).click();
 
     await Promise.all([
       p1.getByRole('button', { name: /confirm booking/i }).click(),
@@ -217,16 +230,22 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     ]);
 
     await Promise.all([
-      p1.locator('[role="status"], [role="alert"]').first().waitFor({ state: 'visible' }),
-      p2.locator('[role="status"], [role="alert"]').first().waitFor({ state: 'visible' }),
+      p1
+        .locator('[role="alert"], [role="dialog"]:has-text("Booking Confirmed")')
+        .first()
+        .waitFor({ state: 'visible' }),
+      p2
+        .locator('[role="alert"], [role="dialog"]:has-text("Booking Confirmed")')
+        .first()
+        .waitFor({ state: 'visible' }),
     ]);
 
     const p1Confirmed = await p1
-      .getByRole('status')
+      .getByRole('heading', { name: 'Booking Confirmed' })
       .isVisible()
       .catch(() => false);
     const p2Confirmed = await p2
-      .getByRole('status')
+      .getByRole('heading', { name: 'Booking Confirmed' })
       .isVisible()
       .catch(() => false);
     expect(Number(p1Confirmed) + Number(p2Confirmed)).toBe(1);

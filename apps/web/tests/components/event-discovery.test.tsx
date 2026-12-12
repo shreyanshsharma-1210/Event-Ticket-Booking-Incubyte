@@ -66,22 +66,26 @@ describe('Feature 5 — Event discovery & event cards', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent(/loading/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/finding events near you/i);
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Neon Symphony' })).toBeInTheDocument();
     });
 
+    // Featured carousel displays Neon Symphony without duplicating it in the remaining grid
+    const hero = screen.getByRole('region', { name: /featured events/i });
+    expect(within(hero).getByText(/Bengaluru Dome/)).toBeInTheDocument();
+    expect(within(hero).getByText(/₹49\.99/)).toBeInTheDocument();
+    expect(within(hero).getByText(/25 seats left/i)).toBeInTheDocument();
+    expect(within(hero).getByRole('link', { name: /reserve seats/i })).toHaveAttribute(
+      'href',
+      '/events/e1',
+    );
+
     const grid = screen.getByRole('region', { name: /upcoming events/i });
-    expect(within(grid).getByText(/Bengaluru Dome/)).toBeInTheDocument();
-    expect(within(grid).getByText(/\$49\.99/)).toBeInTheDocument();
-    expect(within(grid).getByText(/25 seats left/i)).toBeInTheDocument();
-
-    const bookLink = screen.getByRole('link', { name: /book neon symphony/i });
-    expect(bookLink).toHaveAttribute('href', '/events/e1');
-
-    expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /event started/i })).toBeDisabled();
+    expect(within(grid).queryByText('Neon Symphony')).not.toBeInTheDocument();
+    expect(within(grid).getByRole('button', { name: /sold out/i })).toBeDisabled();
+    expect(within(grid).getByRole('button', { name: /event started/i })).toBeDisabled();
 
     fetchSpy.mockRestore();
   });

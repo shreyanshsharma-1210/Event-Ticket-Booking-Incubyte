@@ -55,18 +55,18 @@ describe('Feature 7 — Event details & ticket quantity selection', () => {
 
     const qtyInput = screen.getByLabelText(/ticket quantity/i);
     expect(qtyInput).toHaveValue(1);
-    expect(screen.getByTestId('booking-total')).toHaveTextContent('$19.99');
+    expect(screen.getByTestId('booking-total')).toHaveTextContent('₹19.99');
 
     await user.click(screen.getByRole('button', { name: /increase tickets/i }));
     await user.click(screen.getByRole('button', { name: /increase tickets/i }));
     expect(qtyInput).toHaveValue(3);
-    expect(screen.getByTestId('booking-total')).toHaveTextContent('$59.97');
+    expect(screen.getByTestId('booking-total')).toHaveTextContent('₹59.97');
 
     // Exceeding available seats shows validation message and disables confirm
     await user.clear(qtyInput);
     await user.type(qtyInput, '5');
     expect(screen.getByRole('alert')).toHaveTextContent(/exceeds available seats/i);
-    expect(screen.getByRole('button', { name: /confirm booking/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^book tickets$/i })).toBeDisabled();
 
     fetchSpy.mockRestore();
   });

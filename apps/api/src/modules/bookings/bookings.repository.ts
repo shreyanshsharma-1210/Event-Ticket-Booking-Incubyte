@@ -142,6 +142,22 @@ export class BookingsRepository {
     return rows.map(toBookingHistoryDto);
   }
 
+  async findByIdWithEvent(bookingId: string): Promise<BookingHistoryDto | null> {
+    const { rows } = await this.pool.query<BookingHistoryRow>(
+      `SELECT
+         b.id, b.user_id, b.event_id, b.tickets, b.unit_price_at_booking, b.total_price,
+         b.status, b.booked_at, b.cancelled_at,
+         e.event_code, e.name AS event_name, e.venue AS event_venue,
+         e.category AS event_category, e.event_date
+       FROM bookings b
+       INNER JOIN events e ON e.id = b.event_id
+       WHERE b.id = $1
+       LIMIT 1`,
+      [bookingId],
+    );
+    return rows[0] ? toBookingHistoryDto(rows[0]) : null;
+  }
+
   async lockBookingForCancel(client: PoolClient, bookingId: string): Promise<BookingRow | null> {
     const { rows } = await client.query<BookingRow>(
       `SELECT id, user_id, event_id, tickets, unit_price_at_booking, total_price, status, booked_at, cancelled_at

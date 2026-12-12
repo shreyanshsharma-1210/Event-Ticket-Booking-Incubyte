@@ -1,9 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Event Ticket Booking System</title>
+    <meta name="theme-color" content="#090909" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('eventpulse_theme') || 'dark';
+          var sys =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          var resolved = pref === 'system' ? sys : pref === 'light' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', resolved);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', resolved === 'light' ? '#f7f8f6' : '#090909');
+        } catch (e) {}
+      })();
+    </script>
+    <title>Evenue — Find your scene. Discover. Book. Experience.</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" sizes="32x32" href="/favicon-32x32.svg" />
+    <link rel="icon" type="image/svg+xml" sizes="16x16" href="/favicon-16x16.svg" />
+    <link rel="apple-touch-icon" href="/brand/app-icon-dark.svg" />
   </head>
   <body>
     <div id="root"></div>

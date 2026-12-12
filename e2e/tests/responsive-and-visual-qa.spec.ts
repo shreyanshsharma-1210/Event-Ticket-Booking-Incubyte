@@ -31,7 +31,7 @@ test.describe('E2E — Responsive & Visual QA (Mobile, Tablet, Desktop)', () => 
     await page.getByLabel(/email/i).fill('admin@eventpulse.test');
     await page.getByLabel(/password/i).fill('AdminPassword123!');
     await page.getByRole('button', { name: /sign in/i }).click();
-    await expect(page.getByRole('heading', { name: 'Neon Nights Festival' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Neon Nights Festival' }).first()).toBeVisible();
 
     const desktopOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -45,7 +45,7 @@ test.describe('E2E — Responsive & Visual QA (Mobile, Tablet, Desktop)', () => 
     // Tablet (768x1024) on Event Details
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto(`/events/${eventId}`);
-    await expect(page.getByRole('heading', { name: 'Neon Nights Festival' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Neon Nights Festival' }).first()).toBeVisible();
     const tabletOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
@@ -58,7 +58,7 @@ test.describe('E2E — Responsive & Visual QA (Mobile, Tablet, Desktop)', () => 
     // Mobile (375x812) with mobile drawer interaction
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Neon Nights Festival' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Neon Nights Festival' }).first()).toBeVisible();
     const mobileOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );

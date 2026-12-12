@@ -36,6 +36,19 @@ export class BookingsController {
     }
   };
 
+  tickets = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError();
+      }
+      const { id: bookingId } = bookingIdParamSchema.parse(req.params);
+      const result = await this.bookingsService.getBookingTickets(req.user.id, bookingId);
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
+
   cancel = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       if (!req.user) {

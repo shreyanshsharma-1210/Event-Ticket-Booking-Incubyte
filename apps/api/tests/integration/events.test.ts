@@ -41,12 +41,12 @@ describe('Events CRUD, Search & Add-Seats integration', () => {
     const reg = await request(app).post('/api/auth/register').send({
       name: 'Standard User',
       email: 'user@example.com',
-      password: 'UserPassword123!',
+      password: 'UserP@ss12!',
     });
     userId = reg.body.user.id as string;
     const userLogin = await request(app).post('/api/auth/login').send({
       email: 'user@example.com',
-      password: 'UserPassword123!',
+      password: 'UserP@ss12!',
     });
     userToken = userLogin.body.token as string;
   });

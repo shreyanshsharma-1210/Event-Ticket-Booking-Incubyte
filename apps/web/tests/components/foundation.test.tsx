@@ -25,7 +25,7 @@ describe('Feature 1 — Frontend foundation', () => {
 
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /EventPulse/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Evenue/i })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveTextContent('Dashboard content');
   });
 

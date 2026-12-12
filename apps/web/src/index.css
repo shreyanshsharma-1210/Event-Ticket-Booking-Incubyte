@@ -1,1 +1,286 @@
 @import 'tailwindcss';
+
+:root,
+[data-theme='dark'] {
+  --ep-bg-primary: #090909;
+  --ep-bg-elevated: #1a1a1a;
+  --ep-bg-surface: #141414;
+  --ep-bg-subtle: #222222;
+  --ep-text-primary: #f7f4ec;
+  --ep-text-secondary: #b8b2a8;
+  --ep-text-muted: #8a847a;
+  --ep-accent: #d4b483;
+  --ep-accent-hover: #a98245;
+  --ep-accent-contrast: #090909;
+  --ep-accent-tint: rgba(212, 180, 131, 0.14);
+  --ep-accent-gold: #d4b483;
+  --ep-accent-gold-muted: #a98245;
+  --ep-accent-gold-contrast: #090909;
+  --ep-border-subtle: rgba(212, 180, 131, 0.16);
+  --ep-border-strong: rgba(212, 180, 131, 0.38);
+  --ep-border-neutral: rgba(247, 244, 236, 0.1);
+  --ep-glass-bg: rgba(26, 26, 26, 0.74);
+  --ep-glass-border: rgba(212, 180, 131, 0.22);
+  --ep-success: #79b88b;
+  --ep-warning: #d4b483;
+  --ep-danger: #d97a73;
+  --ep-badge-avail-bg: rgba(255, 255, 255, 0.06);
+  --ep-badge-avail-border: rgba(110, 231, 183, 0.42);
+  --ep-badge-avail-text: #86efac;
+  --ep-badge-sold-bg: rgba(220, 38, 38, 0.14);
+  --ep-badge-sold-border: rgba(248, 113, 113, 0.45);
+  --ep-badge-sold-text: #fca5a5;
+  --ep-shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.65);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --ep-bg-primary: #f7f8f6;
+  --ep-bg-elevated: #ffffff;
+  --ep-bg-surface: #ffffff;
+  --ep-bg-subtle: #dceae5;
+  --ep-text-primary: #172322;
+  --ep-text-secondary: #3c5450;
+  --ep-text-muted: #5d756f;
+  --ep-accent: #245b57;
+  --ep-accent-hover: #183d38;
+  --ep-accent-contrast: #ffffff;
+  --ep-accent-tint: #dceae5;
+  --ep-accent-gold: #245b57;
+  --ep-accent-gold-muted: #183d38;
+  --ep-accent-gold-contrast: #ffffff;
+  --ep-border-subtle: #e4e9e6;
+  --ep-border-strong: rgba(36, 91, 87, 0.36);
+  --ep-border-neutral: #e4e9e6;
+  --ep-glass-bg: rgba(255, 255, 255, 0.8);
+  --ep-glass-border: rgba(228, 233, 230, 0.95);
+  --ep-success: #183d38;
+  --ep-warning: #245b57;
+  --ep-danger: #b53d37;
+  --ep-badge-avail-bg: #ffffff;
+  --ep-badge-avail-border: rgba(22, 101, 52, 0.42);
+  --ep-badge-avail-text: #166534;
+  --ep-badge-sold-bg: #fef2f2;
+  --ep-badge-sold-border: rgba(185, 28, 28, 0.4);
+  --ep-badge-sold-text: #b91c1c;
+  --ep-shadow-elevated: 0 12px 32px rgba(23, 35, 34, 0.06);
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    font-family:
+      'DM Sans',
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+    background-color: var(--ep-bg-primary);
+    color: var(--ep-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--ep-bg-primary);
+    color: var(--ep-text-primary);
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-meta {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  ::selection {
+    background-color: var(--ep-accent);
+    color: var(--ep-accent-contrast);
+  }
+}
+
+/* Brand Motion & Reduced-Motion Support */
+@keyframes ep-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ep-pulse-line {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleX(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ep-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ep-monogram-reveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(4px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ep-wordmark-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ep-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ep-halo-draw {
+  0% {
+    stroke-dashoffset: 289;
+    opacity: 0.25;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes ep-emblem-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ep-emblem-shimmer {
+  0% {
+    transform: translateX(-40px) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(170px) skewX(-18deg);
+  }
+}
+
+.ep-animate-halo-draw {
+  animation: ep-halo-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ep-animate-emblem-fade {
+  transform-origin: 60px 60px;
+  animation: ep-emblem-fade 650ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.ep-animate-emblem-shimmer {
+  animation: ep-emblem-shimmer 1.6s ease-in-out 450ms infinite;
+}
+
+.ep-animate-fade-up {
+  animation: ep-fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ep-animate-monogram {
+  animation: ep-monogram-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ep-animate-wordmark {
+  animation: ep-wordmark-fade 520ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.ep-animate-progress {
+  animation: ep-progress-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ep-animate-pulse-line {
+  animation: ep-pulse-line 2.2s ease-in-out infinite;
+}
+
+.ep-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--ep-bg-elevated) 25%,
+    var(--ep-bg-subtle) 50%,
+    var(--ep-bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: ep-shimmer 1.6s infinite linear;
+}
+
+@keyframes ep-checkmark-draw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ep-animate-checkmark {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: ep-checkmark-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-animate-checkmark,
+  .ep-animate-fade-up,
+  .ep-animate-halo-draw,
+  .ep-animate-emblem-fade,
+  .ep-animate-emblem-shimmer,
+  .ep-animate-monogram,
+  .ep-animate-wordmark,
+  .ep-animate-progress,
+  .ep-animate-pulse-line,
+  .ep-skeleton {
+    animation: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

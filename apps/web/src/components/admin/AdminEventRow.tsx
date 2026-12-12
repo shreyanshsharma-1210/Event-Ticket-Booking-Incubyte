@@ -1,17 +1,28 @@
 import { useState, type FormEvent } from 'react';
 import type { EventItem } from '../../types/api';
-import { formatEventDate } from '../../utils/dates';
+import { formatEventDate, isEventStarted } from '../../utils/dates';
 import { formatPrice } from '../../utils/money';
+import { EventArtwork } from '../brand/EventArtwork';
 import { Alert } from '../ui/Alert';
+import { StatusBadge } from '../ui/StatusBadge';
 
 interface AdminEventRowProps {
   event: EventItem;
+  bookingCount?: number;
+  ticketsBooked?: number;
   onAddSeats: (eventId: string, seats: number) => Promise<void>;
   onUpdate: (eventId: string, name: string, venue: string, ticketPrice: number) => Promise<void>;
   onDelete: (eventId: string) => Promise<void>;
 }
 
-export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEventRowProps) {
+export function AdminEventRow({
+  event,
+  bookingCount = 0,
+  ticketsBooked = 0,
+  onAddSeats,
+  onUpdate,
+  onDelete,
+}: AdminEventRowProps) {
   const [seatsInput, setSeatsInput] = useState('10');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -20,12 +31,15 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
   const [editPrice, setEditPrice] = useState(String(event.ticketPrice));
   const [rowError, setRowError] = useState<string | null>(null);
 
+  const started = isEventStarted(event.eventDate);
+  const totalSeats = event.seatsAvailable + ticketsBooked;
+
   const handleAddSeatsSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setRowError(null);
     const qty = Number(seatsInput);
-    if (!Number.isInteger(qty) || qty < 1) {
-      setRowError('Please enter at least 1 seat to add.');
+    if (seatsInput === '' || !Number.isInteger(qty) || qty < 1 || qty > 1_000_000) {
+      setRowError('Please enter at least 1 seat (up to 1,000,000 whole seats) to add.');
       return;
     }
     await onAddSeats(event.id, qty);
@@ -33,34 +47,81 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
 
   const handleEditSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setRowError(null);
+    const trimmedName = editName.trim();
+    const trimmedVenue = editVenue.trim();
     const price = Number(editPrice);
-    if (!editName.trim() || !editVenue.trim() || Number.isNaN(price) || price < 0) return;
-    await onUpdate(event.id, editName.trim(), editVenue.trim(), price);
+
+    if (!trimmedName || trimmedName.length > 200) {
+      setRowError('Event name is required (max 200 characters).');
+      return;
+    }
+    if (!trimmedVenue || trimmedVenue.length > 200) {
+      setRowError('Event venue is required (max 200 characters).');
+      return;
+    }
+    if (editPrice === '' || Number.isNaN(price) || price < 0 || price > 99_999_999.99) {
+      setRowError('Ticket price must be between 0 and 99,999,999.99.');
+      return;
+    }
+    await onUpdate(event.id, trimmedName, trimmedVenue, price);
     setEditing(false);
   };
 
   return (
-    <article className="rounded-2xl border border-slate-800 bg-[#111827] p-5 space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase text-[#C7F464]">{event.eventCode}</span>
-            <span className="text-xs text-slate-400">• {event.category}</span>
+    <article className="rounded-xl border border-[var(--ep-border-subtle)] bg-[var(--ep-bg-elevated)] p-5 sm:p-6 space-y-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <EventArtwork
+            category={event.category}
+            eventCode={event.eventCode}
+            title={event.name}
+            variant="thumb"
+            className="shrink-0 rounded-lg border border-[var(--ep-border-subtle)]"
+          />
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--ep-accent)]">
+                {event.eventCode}
+              </span>
+              <StatusBadge tone="neutral">{event.category}</StatusBadge>
+              {started ? (
+                <StatusBadge tone="neutral">Started</StatusBadge>
+              ) : event.seatsAvailable === 0 ? (
+                <StatusBadge tone="danger">Sold out</StatusBadge>
+              ) : event.seatsAvailable <= 5 ? (
+                <StatusBadge tone="gold">Low inventory</StatusBadge>
+              ) : (
+                <StatusBadge tone="success">Upcoming</StatusBadge>
+              )}
+            </div>
+            <h3 className="font-display text-xl text-[var(--ep-text-primary)]">{event.name}</h3>
+            <p className="text-xs text-[var(--ep-text-secondary)]">
+              {event.venue} •{' '}
+              <span className="font-mono-meta">{formatEventDate(event.eventDate)}</span>
+            </p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-[var(--ep-text-primary)]">
+              <span>
+                Price: <strong>{formatPrice(event.ticketPrice)}</strong>
+              </span>
+              <span>
+                Available: <strong>{event.seatsAvailable} seats</strong>
+              </span>
+              <span>
+                Total capacity: <strong>{totalSeats}</strong>
+              </span>
+              <span>
+                Confirmed bookings: <strong>{bookingCount}</strong> ({ticketsBooked} tickets)
+              </span>
+            </div>
           </div>
-          <h3 className="text-lg font-bold text-white">{event.name}</h3>
-          <p className="text-xs text-slate-400">
-            {event.venue} • {formatEventDate(event.eventDate)}
-          </p>
-          <p className="mt-1 text-sm text-slate-200">
-            {formatPrice(event.ticketPrice)} • <strong>{event.seatsAvailable} seats</strong>
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setEditing((v) => !v)}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            className="rounded-full border border-[var(--ep-border-subtle)] px-4 py-1.5 text-xs font-medium tracking-[0.04em] text-[var(--ep-text-primary)] hover:border-[var(--ep-accent)] transition-colors"
           >
             {editing ? 'Cancel Edit' : 'Edit'}
           </button>
@@ -69,7 +130,7 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-950/60"
+              className="rounded-full border border-[var(--ep-danger)]/45 px-4 py-1.5 text-xs font-medium tracking-[0.04em] text-[var(--ep-danger)] hover:bg-[var(--ep-danger)]/10 transition-colors"
             >
               Delete
             </button>
@@ -81,14 +142,14 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
                   await onDelete(event.id);
                   setConfirmingDelete(false);
                 }}
-                className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500"
+                className="rounded-full bg-[var(--ep-danger)] px-4 py-1.5 text-xs font-semibold tracking-[0.04em] text-white hover:opacity-90"
               >
                 Confirm Delete
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(false)}
-                className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300"
+                className="rounded-full border border-[var(--ep-border-subtle)] px-3.5 py-1.5 text-xs text-[var(--ep-text-secondary)]"
               >
                 Cancel
               </button>
@@ -100,69 +161,69 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
       {editing && (
         <form
           onSubmit={handleEditSubmit}
-          className="grid grid-cols-1 gap-3 sm:grid-cols-4 border-t border-slate-800 pt-4"
+          className="grid gap-3 border-t border-[var(--ep-border-neutral)] pt-4 sm:grid-cols-4"
         >
           <input
             aria-label="Edit event name"
+            type="text"
             value={editName}
             onChange={(e) => setEditName(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white"
+            className="rounded-lg border border-[var(--ep-border-subtle)] bg-[var(--ep-bg-primary)] px-3 py-2 text-sm text-[var(--ep-text-primary)]"
           />
           <input
-            aria-label="Edit event venue"
+            aria-label="Edit venue"
+            type="text"
             value={editVenue}
             onChange={(e) => setEditVenue(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white"
+            className="rounded-lg border border-[var(--ep-border-subtle)] bg-[var(--ep-bg-primary)] px-3 py-2 text-sm text-[var(--ep-text-primary)]"
           />
           <input
-            aria-label="Edit ticket price"
+            aria-label="Edit ticket price (INR ₹)"
             type="number"
             min="0"
             step="0.01"
             value={editPrice}
             onChange={(e) => setEditPrice(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white"
+            className="rounded-lg border border-[var(--ep-border-subtle)] bg-[var(--ep-bg-primary)] px-3 py-2 text-sm text-[var(--ep-text-primary)]"
           />
           <button
             type="submit"
-            className="rounded-lg bg-[#C7F464] px-3 py-1.5 text-xs font-bold text-slate-950"
+            className="rounded-full bg-[var(--ep-accent)] px-5 py-2 text-xs font-semibold tracking-[0.04em] text-[var(--ep-accent-contrast)] hover:bg-[var(--ep-accent-hover)] transition-colors"
           >
             Save Changes
           </button>
         </form>
       )}
 
-      {rowError && <Alert variant="error">{rowError}</Alert>}
-
       <form
-        onSubmit={handleAddSeatsSubmit}
         noValidate
-        className="flex flex-wrap items-end gap-3 border-t border-slate-800 pt-3"
+        onSubmit={handleAddSeatsSubmit}
+        className="flex flex-wrap items-center gap-3 border-t border-[var(--ep-border-neutral)] pt-4"
       >
-        <div>
-          <label
-            htmlFor={`add-seats-${event.id}`}
-            className="block text-xs font-medium text-slate-400"
-          >
-            Seats to Add
-          </label>
-          <input
-            id={`add-seats-${event.id}`}
-            type="number"
-            min={1}
-            step={1}
-            value={seatsInput}
-            onChange={(e) => setSeatsInput(e.target.value)}
-            className="mt-1 w-28 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white"
-          />
-        </div>
+        <label
+          htmlFor={`add-seats-${event.id}`}
+          className="font-mono-meta text-xs uppercase tracking-[0.12em] text-[var(--ep-text-secondary)]"
+        >
+          Seats to add
+        </label>
+        <input
+          id={`add-seats-${event.id}`}
+          type="number"
+          min="1"
+          step="1"
+          value={seatsInput}
+          onChange={(e) => setSeatsInput(e.target.value)}
+          className="w-24 rounded-lg border border-[var(--ep-border-subtle)] bg-[var(--ep-bg-primary)] px-3 py-1.5 text-sm text-[var(--ep-text-primary)]"
+        />
         <button
           type="submit"
-          className="rounded-lg border border-[#C7F464]/50 px-3.5 py-1.5 text-xs font-bold text-[#C7F464] hover:bg-[#C7F464]/10"
+          className="rounded-full border border-[var(--ep-border-strong)] px-4 py-1.5 text-xs font-semibold tracking-[0.04em] text-[var(--ep-accent)] hover:bg-[var(--ep-accent)] hover:text-[var(--ep-accent-contrast)] transition-colors"
         >
-          Add Seats
+          + Add Seats
         </button>
       </form>
+
+      {rowError && <Alert variant="error">{rowError}</Alert>}
     </article>
   );
 }

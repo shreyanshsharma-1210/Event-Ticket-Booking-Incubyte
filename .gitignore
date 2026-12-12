@@ -12,11 +12,16 @@ build/
 .env
 .env.local
 .env.*.local
+.env.bak
+*.bak
 
 # Testing & reports
 coverage/
 playwright-report/
 test-results/
+test-reports/
+screenshots/
+submission-assets/
 blob-report/
 e2e/.auth/
 

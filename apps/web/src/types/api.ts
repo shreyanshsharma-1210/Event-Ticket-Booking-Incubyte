@@ -37,6 +37,18 @@ export interface BookingItem {
   };
 }
 
+export interface DigitalTicketItem {
+  ticketNumber: string;
+  ticketIndex: number;
+  status: 'valid' | 'cancelled';
+  qrToken: string | null;
+}
+
+export interface BookingTicketsResponse {
+  booking: BookingItem;
+  tickets: DigitalTicketItem[];
+}
+
 export interface ApiErrorPayload {
   error?: {
     code?: string;

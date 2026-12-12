@@ -18,12 +18,14 @@ test.describe('E2E — Authentication & Event Discovery / Search', () => {
     await page.goto('/register');
     await page.getByLabel(/full name/i).fill('Alice Tester');
     await page.getByLabel(/email/i).fill('alice@eventpulse.test');
-    await page.getByLabel(/password/i).fill('short');
+    await page.getByLabel(/^password$/i).fill('short');
+    await page.getByLabel(/^confirm password$/i).fill('short');
     await page.getByRole('button', { name: /create account/i }).click();
-    await expect(page.getByRole('alert')).toContainText(/at least 8 characters/i);
+    await expect(page.getByRole('alert')).toContainText(/between 8 and 12 characters/i);
 
     // Valid registration
-    await page.getByLabel(/password/i).fill('StrongPass123!');
+    await page.getByLabel(/^password$/i).fill('StrongP@ss12');
+    await page.getByLabel(/^confirm password$/i).fill('StrongP@ss12');
     await page.getByRole('button', { name: /create account/i }).click();
     await expect(page.getByRole('status')).toContainText(/account created/i);
 
@@ -39,7 +41,7 @@ test.describe('E2E — Authentication & Event Discovery / Search', () => {
     await expect(page.getByRole('alert')).toContainText(/invalid email or password/i);
 
     // Successful login + session restoration on reload
-    await page.getByLabel(/password/i).fill('StrongPass123!');
+    await page.getByLabel(/password/i).fill('StrongP@ss12');
     await page.getByRole('button', { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('button', { name: /sign out/i })).toBeVisible();
@@ -73,24 +75,27 @@ test.describe('E2E — Authentication & Event Discovery / Search', () => {
     await page.goto('/register');
     await page.getByLabel(/full name/i).fill('Bob Explorer');
     await page.getByLabel(/email/i).fill('bob@eventpulse.test');
-    await page.getByLabel(/password/i).fill('StrongPass123!');
+    await page.getByLabel(/^password$/i).fill('StrongP@ss12');
+    await page.getByLabel(/^confirm password$/i).fill('StrongP@ss12');
     await page.getByRole('button', { name: /create account/i }).click();
     await expect(page.getByRole('status')).toBeVisible();
 
     await page.goto('/login');
     await page.getByLabel(/email/i).fill('bob@eventpulse.test');
-    await page.getByLabel(/password/i).fill('StrongPass123!');
+    await page.getByLabel(/password/i).fill('StrongP@ss12');
     await page.getByRole('button', { name: /sign in/i }).click();
 
-    // Upcoming events only (PAST-1 excluded)
+    // Upcoming events only on Explore directory (PAST-1 excluded)
+    await page.getByRole('link', { name: /^explore$/i }).click();
+    await expect(page).toHaveURL(/\/explore/);
     await expect(page.getByRole('heading', { name: 'Neon Rock Live' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cloud Summit' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Old Show' })).not.toBeVisible();
 
-    // Combined filter: concert + venue + price
-    await page.getByRole('button', { name: /^concert$/i }).click();
+    // Combined filter on dedicated Explore page: concert + venue + price
+    await page.getByLabel(/category/i).fill('concert');
     await page.getByLabel(/search by name/i).fill('Neon');
-    await page.getByLabel(/venue/i).fill('Bengaluru');
+    await page.getByLabel(/^venue$/i).fill('Bengaluru');
     await page.getByLabel(/min price/i).fill('40');
     await page.getByLabel(/max price/i).fill('60');
     await page.getByRole('button', { name: /apply filters/i }).click();

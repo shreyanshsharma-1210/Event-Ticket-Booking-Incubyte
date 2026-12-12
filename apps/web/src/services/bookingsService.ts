@@ -1,4 +1,4 @@
-import type { BookingItem } from '../types/api';
+import type { BookingItem, BookingTicketsResponse } from '../types/api';
 import { apiRequest } from './apiClient';
 
 export async function bookEventTickets(
@@ -38,4 +38,15 @@ export async function cancelBooking(
     onUnauthorized,
   });
   return data.booking;
+}
+
+export async function fetchBookingTickets(
+  token: string,
+  bookingId: string,
+  onUnauthorized?: () => void,
+): Promise<BookingTicketsResponse> {
+  return apiRequest<BookingTicketsResponse>(`/bookings/${bookingId}/tickets`, {
+    token,
+    onUnauthorized,
+  });
 }

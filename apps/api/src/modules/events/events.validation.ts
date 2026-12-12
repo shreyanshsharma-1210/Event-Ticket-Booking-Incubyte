@@ -17,11 +17,16 @@ export const createEventSchema = z.object({
   venue: z.string().trim().min(1, 'Venue is required.').max(200),
   category: z.string().trim().min(1, 'Category is required.').max(80),
   eventDate: isoDateTimeString,
-  ticketPrice: z.number().finite().min(0, 'Ticket price must be non-negative.'),
+  ticketPrice: z
+    .number()
+    .finite()
+    .min(0, 'Ticket price must be non-negative.')
+    .max(99_999_999.99, 'Ticket price exceeds maximum supported amount.'),
   seatsAvailable: z
     .number()
     .int('Seats must be a whole integer.')
-    .min(0, 'Seats cannot be negative.'),
+    .min(0, 'Seats cannot be negative.')
+    .max(1_000_000, 'Seats count exceeds maximum supported capacity.'),
 });
 
 export const updateEventSchema = createEventSchema
@@ -31,12 +36,20 @@ export const updateEventSchema = createEventSchema
   });
 
 export const addSeatsSchema = z.object({
-  seats: z.number().int('Seats must be a whole integer.').min(1, 'At least 1 seat must be added.'),
+  seats: z
+    .number()
+    .int('Seats must be a whole integer.')
+    .min(1, 'At least 1 seat must be added.')
+    .max(1_000_000, 'Seats to add exceeds maximum supported batch size.'),
 });
 
 const optionalNonNegNumber = z.preprocess(
-  (v) => (v === undefined || v === '' ? undefined : Number(v)),
-  z.number().finite().min(0, 'Price filter must be non-negative.').optional(),
+  (v) => (v === undefined || String(v).trim() === '' ? undefined : Number(String(v).trim())),
+  z
+    .number()
+    .finite('Price filter must be a valid number.')
+    .min(0, 'Price filter must be non-negative.')
+    .optional(),
 );
 
 const optionalIsoDate = z.preprocess(
@@ -55,14 +68,14 @@ export const searchEventsQuerySchema = z
     maxPrice: optionalNonNegNumber,
   })
   .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
-    message: 'minPrice cannot exceed maxPrice.',
+    message: 'Minimum price cannot be greater than maximum price.',
   })
   .refine(
     (q) =>
       q.startDate === undefined ||
       q.endDate === undefined ||
       Date.parse(q.startDate) <= Date.parse(q.endDate),
-    { message: 'startDate cannot be after endDate.' },
+    { message: 'Start date cannot be after end date.' },
   );
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;

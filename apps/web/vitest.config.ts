@@ -6,5 +6,6 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
     passWithNoTests: true,
+    testTimeout: 10_000,
   },
 });

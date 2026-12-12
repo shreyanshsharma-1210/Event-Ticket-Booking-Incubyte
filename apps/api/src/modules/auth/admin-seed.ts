@@ -13,7 +13,12 @@ export interface AdminSeedInput {
  * Designed for CLI/bootstrap usage rather than public registration.
  */
 export async function provisionAdmin(pool: Pool, input: AdminSeedInput): Promise<SafeUser> {
-  if (!input.name.trim() || !input.email.trim() || input.password.length < 8) {
+  const trimmedEmail = input.email.trim();
+  if (
+    !input.name.trim() ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail) ||
+    input.password.length < 8
+  ) {
     throw new Error('Admin name, valid email, and password (>= 8 chars) are required.');
   }
   const repo = new UsersRepository(pool);

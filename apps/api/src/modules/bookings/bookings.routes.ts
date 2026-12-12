@@ -12,6 +12,7 @@ export function createBookingsRouter(pool: Pool): Router {
   const controller = new BookingsController(service);
 
   router.get('/me', authenticate, controller.myBookings);
+  router.get('/:id/tickets', authenticate, controller.tickets);
   router.post('/:id/cancel', authenticate, controller.cancel);
 
   return router;

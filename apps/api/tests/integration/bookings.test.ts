@@ -23,11 +23,11 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
     await request(app).post('/api/auth/register').send({
       name,
       email,
-      password: 'UserPassword123!',
+      password: 'UserP@ss12!',
     });
     const login = await request(app).post('/api/auth/login').send({
       email,
-      password: 'UserPassword123!',
+      password: 'UserP@ss12!',
     });
     return login.body.token as string;
   }
@@ -380,5 +380,115 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
       [bookingId],
     );
     expect(bookingRow.rows[0]?.status).toBe('confirmed');
+  });
+
+  it('allows booking more than 5 tickets when inventory permits (assessment-compliant)', async () => {
+    const event = await createEvent({ ticketPrice: 12.5, seatsAvailable: 15 });
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 7 });
+
+    expect(res.status).toBe(201);
+    expect(res.body.booking.tickets).toBe(7);
+    expect(res.body.booking.totalPrice).toBe(87.5);
+
+    const seatsRes = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [event.id],
+    );
+    expect(seatsRes.rows[0]?.seats_available).toBe(8);
+  });
+
+  it('rejects booking a sold-out event (0 seats) while keeping it visible in GET /api/events', async () => {
+    const soldOut = await createEvent({ name: 'Sold Out Special', seatsAvailable: 0 });
+
+    const bookRes = await request(app)
+      .post(`/api/events/${soldOut.id}/book`)
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 1 });
+    expect(bookRes.status).toBe(409);
+
+    const listRes = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${user1Token}`);
+    expect(listRes.status).toBe(200);
+    const found = (listRes.body.events as Array<{ id: string; seatsAvailable: number }>).find(
+      (e) => e.id === soldOut.id,
+    );
+    expect(found).toBeDefined();
+    expect(found?.seatsAvailable).toBe(0);
+  });
+
+  it('retrieves individual signed QR tickets for owner, supports 9-ticket bookings, blocks other users, and invalidates cancelled tickets', async () => {
+    const event = await createEvent({
+      name: 'Nine Ticket Gala',
+      ticketPrice: 499,
+      seatsAvailable: 20,
+    });
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 9 });
+    expect(bookRes.status).toBe(201);
+    const bookingId = bookRes.body.booking.id as string;
+
+    // Unauthenticated -> 401
+    const unauthRes = await request(app).get(`/api/bookings/${bookingId}/tickets`);
+    expect(unauthRes.status).toBe(401);
+
+    // Non-owner -> 403
+    const otherUserRes = await request(app)
+      .get(`/api/bookings/${bookingId}/tickets`)
+      .set('Authorization', `Bearer ${user2Token}`);
+    expect(otherUserRes.status).toBe(403);
+
+    // Owner -> 200 with 9 unique valid QR tickets
+    const ownerRes = await request(app)
+      .get(`/api/bookings/${bookingId}/tickets`)
+      .set('Authorization', `Bearer ${user1Token}`);
+    expect(ownerRes.status).toBe(200);
+    expect(ownerRes.body.booking.id).toBe(bookingId);
+    expect(ownerRes.body.booking.status).toBe('confirmed');
+    expect(ownerRes.body.tickets).toHaveLength(9);
+
+    const ticketNumbers = new Set(
+      (ownerRes.body.tickets as Array<{ ticketNumber: string }>).map((t) => t.ticketNumber),
+    );
+    const qrTokens = new Set(
+      (ownerRes.body.tickets as Array<{ qrToken: string | null }>).map((t) => t.qrToken),
+    );
+    expect(ticketNumbers.size).toBe(9);
+    expect(qrTokens.size).toBe(9);
+    for (const t of ownerRes.body.tickets as Array<{
+      ticketNumber: string;
+      status: string;
+      qrToken: string | null;
+    }>) {
+      expect(t.status).toBe('valid');
+      expect(t.qrToken).toBeTruthy();
+      expect(t.qrToken).not.toContain('user1@');
+    }
+
+    // Cancel booking -> tickets must not expose usable QR credentials
+    const cancelRes = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', `Bearer ${user1Token}`);
+    expect(cancelRes.status).toBe(200);
+
+    const afterCancelRes = await request(app)
+      .get(`/api/bookings/${bookingId}/tickets`)
+      .set('Authorization', `Bearer ${user1Token}`);
+    expect(afterCancelRes.status).toBe(200);
+    expect(afterCancelRes.body.booking.status).toBe('cancelled');
+    for (const t of afterCancelRes.body.tickets as Array<{
+      status: string;
+      qrToken: string | null;
+    }>) {
+      expect(t.status).toBe('cancelled');
+      expect(t.qrToken).toBeNull();
+    }
   });
 });

@@ -1,12 +1,21 @@
+import { createHmac } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { NotFoundError } from '../../common/errors.js';
+import { ForbiddenError, NotFoundError } from '../../common/errors.js';
 import { withTransaction } from '../../db/pool.js';
+import { getJwtConfig } from '../auth/jwt.js';
 import {
   assertBookingCancellable,
   assertEventBookable,
   calculateTotalPriceDecimal,
 } from './bookings.domain.js';
 import type { BookingDto, BookingHistoryDto, BookingsRepository } from './bookings.repository.js';
+
+export interface DigitalTicketDto {
+  ticketNumber: string;
+  ticketIndex: number;
+  status: 'valid' | 'cancelled';
+  qrToken: string | null;
+}
 
 export class BookingsService {
   constructor(
@@ -45,6 +54,53 @@ export class BookingsService {
   async getMyBookings(userId: string): Promise<{ bookings: BookingHistoryDto[] }> {
     const bookings = await this.bookingsRepo.findByUserId(userId);
     return { bookings };
+  }
+
+  async getBookingTickets(
+    userId: string,
+    bookingId: string,
+  ): Promise<{ booking: BookingHistoryDto; tickets: DigitalTicketDto[] }> {
+    const booking = await this.bookingsRepo.findByIdWithEvent(bookingId);
+    if (!booking) {
+      throw new NotFoundError('Booking not found.', 'BOOKING_NOT_FOUND');
+    }
+    if (booking.userId !== userId) {
+      throw new ForbiddenError(
+        'You can only view tickets for your own bookings.',
+        'BOOKING_FORBIDDEN',
+      );
+    }
+
+    const isCancelled = booking.status === 'cancelled';
+    const shortId = booking.id.replace(/-/g, '').slice(0, 8).toUpperCase();
+    const signingKey = process.env.QR_SIGNING_SECRET?.trim() || getJwtConfig().secret;
+
+    const tickets: DigitalTicketDto[] = Array.from({ length: booking.tickets }, (_, idx) => {
+      const ticketIndex = idx + 1;
+      const ticketNumber = `EP-${shortId}-${String(ticketIndex).padStart(2, '0')}`;
+      if (isCancelled) {
+        return {
+          ticketNumber,
+          ticketIndex,
+          status: 'cancelled',
+          qrToken: null,
+        };
+      }
+
+      const mac = createHmac('sha256', signingKey)
+        .update(`${booking.id}:${booking.eventId}:${booking.userId}:${ticketIndex}`)
+        .digest('hex')
+        .slice(0, 24);
+
+      return {
+        ticketNumber,
+        ticketIndex,
+        status: 'valid',
+        qrToken: `ep1.${shortId.toLowerCase()}.${ticketIndex}.${mac}`,
+      };
+    });
+
+    return { booking, tickets };
   }
 
   async cancelBooking(userId: string, bookingId: string): Promise<{ booking: BookingDto }> {

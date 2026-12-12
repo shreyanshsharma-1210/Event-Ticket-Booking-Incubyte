@@ -29,7 +29,7 @@ describe('Auth & RBAC integration', () => {
     const res = await request(app).post('/api/auth/register').send({
       name: 'Jane Doe',
       email: 'Jane.Doe@Example.COM',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
       role: 'admin',
     });
 
@@ -48,7 +48,7 @@ describe('Auth & RBAC integration', () => {
       ['jane.doe@example.com'],
     );
     expect(dbRow.rows[0]?.role).toBe('user');
-    expect(dbRow.rows[0]?.password_hash).not.toBe('StrongPassword123!');
+    expect(dbRow.rows[0]?.password_hash).not.toBe('StrongP@ss12');
     expect(dbRow.rows[0]?.password_hash.startsWith('$2')).toBe(true);
   });
 
@@ -56,13 +56,13 @@ describe('Auth & RBAC integration', () => {
     await request(app).post('/api/auth/register').send({
       name: 'Jane Doe',
       email: 'jane@example.com',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
     });
 
     const dup = await request(app).post('/api/auth/register').send({
       name: 'Jane Two',
       email: 'JANE@EXAMPLE.COM',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
     });
     expect(dup.status).toBe(409);
 
@@ -78,12 +78,12 @@ describe('Auth & RBAC integration', () => {
     await request(app).post('/api/auth/register').send({
       name: 'Jane Doe',
       email: 'jane@example.com',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
     });
 
     const loginRes = await request(app).post('/api/auth/login').send({
       email: 'JANE@example.com',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
     });
     expect(loginRes.status).toBe(200);
     expect(typeof loginRes.body.token).toBe('string');
@@ -96,7 +96,7 @@ describe('Auth & RBAC integration', () => {
     });
     const unknownEmail = await request(app).post('/api/auth/login').send({
       email: 'nobody@example.com',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
     });
 
     expect(wrongPw.status).toBe(401);
@@ -108,11 +108,11 @@ describe('Auth & RBAC integration', () => {
     await request(app).post('/api/auth/register').send({
       name: 'Normal User',
       email: 'user@example.com',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
     });
     const userLogin = await request(app).post('/api/auth/login').send({
       email: 'user@example.com',
-      password: 'StrongPassword123!',
+      password: 'StrongP@ss12',
     });
     const userToken = userLogin.body.token as string;
 

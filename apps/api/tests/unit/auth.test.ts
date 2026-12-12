@@ -48,4 +48,37 @@ describe('Auth unit helpers', () => {
     expect(() => registerSchema.parse({ name: '', email: 'bad-email', password: '123' })).toThrow();
     expect(() => loginSchema.parse({ email: '', password: '' })).toThrow();
   });
+
+  it('enforces the 8-12 char password policy and email format rules', () => {
+    const validPasswords = ['Passw0rd!', 'Abcdef1@', 'StrongP@ss12'];
+    for (const password of validPasswords) {
+      expect(() =>
+        registerSchema.parse({ name: 'Test User', email: 'test@example.com', password }),
+      ).not.toThrow();
+    }
+
+    const invalidPasswords = [
+      '', // empty
+      'Ab1!xyz', // < 8 chars
+      'Abcdefgh123!@', // > 12 chars
+      'abcdef1!gh', // missing uppercase
+      'ABCDEF1!GH', // missing lowercase
+      'Abcdefgh!@', // missing digit
+      'Abcdef1234', // missing special character
+      ' Abcdef1! ', // leading/trailing whitespace
+      'Abcd ef1!', // internal whitespace
+    ];
+    for (const password of invalidPasswords) {
+      expect(() =>
+        registerSchema.parse({ name: 'Test User', email: 'test@example.com', password }),
+      ).toThrow();
+    }
+
+    const invalidEmails = ['@example.com', 'user@', 'user@invalid', 'user.example.com', ''];
+    for (const email of invalidEmails) {
+      expect(() =>
+        registerSchema.parse({ name: 'Test User', email, password: 'Password123!' }),
+      ).toThrow();
+    }
+  });
 });

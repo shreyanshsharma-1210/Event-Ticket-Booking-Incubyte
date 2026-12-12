@@ -12,7 +12,9 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "migrate:up": "node-pg-migrate up -m migrations --migrations-table pgmigrations",
     "migrate:down": "node-pg-migrate down -m migrations --migrations-table pgmigrations",
-    "seed:admin": "tsx src/scripts/seed-admin.ts"
+    "seed:admin": "tsx src/scripts/seed-admin.ts",
+    "seed:demo": "tsx src/scripts/seed-demo-events.ts",
+    "clean:demo": "tsx src/scripts/clean-demo-events.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

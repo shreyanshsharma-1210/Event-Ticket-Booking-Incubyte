@@ -1,5 +1,12 @@
+const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 /**
- * Converts a price number or decimal string into exact integer cents.
+ * Converts a price number or decimal string into exact integer paise/cents.
  */
 export function toCents(amount: number | string): number {
   const normalized = String(amount).trim();
@@ -17,9 +24,7 @@ export function calculateTotalCents(unitPrice: number | string, quantity: number
 }
 
 export function formatCents(cents: number): string {
-  const whole = Math.floor(cents / 100);
-  const frac = String(cents % 100).padStart(2, '0');
-  return `$${whole}.${frac}`;
+  return INR_FORMATTER.format(cents / 100);
 }
 
 export function formatPrice(amount: number | string): string {
