@@ -13,6 +13,7 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
+  void _next;
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       error: {
@@ -24,7 +25,9 @@ export function errorHandler(
   }
 
   if (err instanceof ZodError) {
-    const message = err.issues.map((i) => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ');
+    const message = err.issues
+      .map((i) => `${i.path.join('.') || 'input'}: ${i.message}`)
+      .join('; ');
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
