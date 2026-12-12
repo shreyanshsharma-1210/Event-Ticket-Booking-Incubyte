@@ -195,3 +195,11 @@
   - `UI-008` (Loading/empty/error/a11y/mobile nav): `AppLayout.tsx`, `Alert.tsx`, `Spinner.tsx`, `ErrorBoundary.tsx` → `foundation.test.tsx`, `accessibility-and-app.test.tsx`
   - `ADMIN-001`–`ADMIN-004` (Admin CRUD & Add Seats): `AdminEventsPage.tsx`, `AdminEventRow.tsx`, `AdminRoute.tsx` → `protected-routes.test.tsx`, `admin-events.test.tsx`
 - **Deferred to Prompt 9:** Playwright full-stack browser E2E journeys and live viewport responsiveness verification.
+
+---
+
+## 8. Prompt 9 Full-Stack Playwright E2E Verification Status
+
+- **`e2e/tests/auth-and-discovery.spec.ts`:** Registration validation, duplicate email, login/logout, session reload persistence, upcoming events filtering, combined search, empty results, and reset (`AUTH-001`–`003`, `EVENT-003`–`004`, `UI-001`–`003`).
+- **`e2e/tests/booking-cancellation-security.spec.ts`:** Admin CRUD & add-seats, non-admin UI & API `403` rejection, full booking + My Bookings + cancellation + DB seat restoration, cross-user `403` cancel isolation, and two-browser concurrent final-seat race (`AUTH-005`, `EVENT-002`/`005`/`006`/`007`, `BOOK-001`–`007`, `CANCEL-001`–`005`, `ADMIN-001`–`004`).
+- **`e2e/tests/responsive-and-visual-qa.spec.ts`:** Zero horizontal overflow at Mobile (`375×812`), Tablet (`768×1024`), and Desktop (`1440×900`), mobile nav drawer, and screenshots in `screenshots/`.

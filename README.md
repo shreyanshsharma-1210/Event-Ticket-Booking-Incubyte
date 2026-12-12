@@ -18,6 +18,7 @@ Full-stack Event Ticket Booking System built with Node.js, TypeScript, Express, 
 - `npm run build` — Build backend and frontend
 - `npm run typecheck` — Type-check backend and frontend
 - `npm run test` — Run configured backend and frontend test suites
+- `npm run test:e2e` — Run full-stack Playwright E2E tests (isolated `integration_test` schema, ports `4001` & `5174`)
 - `npm run lint` — Run ESLint across workspaces
 - `npm run format:check` — Verify Prettier formatting
 - `npm run seed:admin --workspace=@event-booking/api` — Provision initial admin from `.env` (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`)

@@ -21,7 +21,7 @@
 
 - **Vitest:** Fast, deterministic unit tests for `domain/` rules (ticket quantity, past-event check, price calculation, cancellation deadline), input validators, and isolated React component states (disabled `"Book"` button, loading/empty/error states).
 - **Supertest:** HTTP API integration tests against the Express app and a **real PostgreSQL test database**. Verifies status codes, JWT/RBAC, unique/check/foreign-key constraints, transaction rollbacks, and `Promise.all` concurrency races.
-- **Playwright:** End-to-end browser verification of complete user and admin journeys against the running React SPA + Express API + PostgreSQL.
+- **Playwright:** End-to-end browser verification of complete user and admin journeys against the running React SPA + Express API + PostgreSQL (`npm run test:e2e`, isolated to `DATABASE_TEST_SCHEMA=integration_test` on ports `4001` and `5174` via `e2e/playwright.config.ts`).
 
 ---
 
