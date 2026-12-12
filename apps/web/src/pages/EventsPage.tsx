@@ -5,7 +5,7 @@ import { EventCard } from '../components/events/EventCard';
 import { EventSearchBar } from '../components/events/EventSearchBar';
 import { Alert } from '../components/ui/Alert';
 import { Spinner } from '../components/ui/Spinner';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/auth-context';
 import { getErrorMessage } from '../services/apiClient';
 import {
   type EventSearchFilters,

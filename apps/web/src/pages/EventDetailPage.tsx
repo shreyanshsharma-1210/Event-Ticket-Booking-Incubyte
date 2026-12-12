@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert } from '../components/ui/Alert';
 import { Spinner } from '../components/ui/Spinner';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/auth-context';
 import { getErrorMessage } from '../services/apiClient';
 import { bookEventTickets } from '../services/bookingsService';
 import { fetchUpcomingEvents } from '../services/eventsService';
