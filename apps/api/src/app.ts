@@ -1,12 +1,17 @@
 import cors from 'cors';
 import express from 'express';
+import type { Pool } from 'pg';
+import { getDefaultPool } from './db/pool.js';
+import { errorHandler } from './middleware/error-handler.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createEventsRouter } from './modules/events/events.routes.js';
 
 /**
- * Creates the Express application shell.
- * Feature routes and error middleware will be added in subsequent TDD milestones.
+ * Creates the Express application with modular routes and centralized error handling.
  */
-export function createApp(): express.Express {
+export function createApp(pool?: Pool): express.Express {
   const app = express();
+  const dbPool = pool ?? getDefaultPool();
 
   app.use(
     cors({
@@ -14,6 +19,11 @@ export function createApp(): express.Express {
     }),
   );
   app.use(express.json());
+
+  app.use('/api/auth', createAuthRouter(dbPool));
+  app.use('/api/events', createEventsRouter(dbPool));
+
+  app.use(errorHandler);
 
   return app;
 }
