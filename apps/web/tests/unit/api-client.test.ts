@@ -28,12 +28,14 @@ describe('Feature 2 — API client', () => {
 
   it('throws ApiClientError with server code/message and invokes onUnauthorized on 401', async () => {
     const onUnauthorized = vi.fn();
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'Invalid or expired token.' } }),
-        { status: 401, headers: { 'Content-Type': 'application/json' } },
-      ),
-    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'Invalid or expired token.' } }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
 
     await expect(
       apiRequest('/bookings/me', { fetchImpl: fetchMock, onUnauthorized }),

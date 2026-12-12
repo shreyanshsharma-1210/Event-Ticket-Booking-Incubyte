@@ -14,10 +14,72 @@ export function AppLayout({ children }: { children: ReactNode }) {
     navigate('/login');
   };
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7F464] ${
-      isActive ? 'bg-slate-800 text-[#C7F464]' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
-    }`;
+  const navLinkClass = ({ isActive }: { isActive: boolean }, mobile = false) =>
+    mobile
+      ? `block rounded-lg px-3 py-2 text-sm font-medium ${
+          isActive ? 'bg-slate-800 text-[#C7F464]' : 'text-slate-200 hover:bg-slate-800'
+        }`
+      : `rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7F464] ${
+          isActive
+            ? 'bg-slate-800 text-[#C7F464]'
+            : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+        }`;
+
+  const authLinks = [
+    { to: '/', label: 'Events', end: true },
+    { to: '/bookings', label: 'My Bookings', end: false },
+    ...(isAdmin ? [{ to: '/admin', label: 'Admin', end: false }] : []),
+  ];
+
+  const renderNavContent = (mobile: boolean) =>
+    isAuthenticated ? (
+      <>
+        {authLinks.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={mobile ? () => setMobileMenuOpen(false) : undefined}
+            className={(state) => navLinkClass(state, mobile)}
+          >
+            {item.label}
+          </NavLink>
+        ))}
+        {!mobile && <span className="ml-2 text-xs text-slate-400">{user?.name}</span>}
+        <button
+          type="button"
+          onClick={handleLogout}
+          className={
+            mobile
+              ? 'w-full rounded-lg border border-slate-700 px-3 py-2 text-left text-sm font-semibold text-slate-200 hover:bg-slate-800'
+              : 'ml-2 rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:border-slate-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7F464]'
+          }
+        >
+          Sign Out
+        </button>
+      </>
+    ) : (
+      <>
+        <NavLink
+          to="/login"
+          onClick={mobile ? () => setMobileMenuOpen(false) : undefined}
+          className={(state) => navLinkClass(state, mobile)}
+        >
+          Sign In
+        </NavLink>
+        <NavLink
+          to="/register"
+          onClick={mobile ? () => setMobileMenuOpen(false) : undefined}
+          className={
+            mobile
+              ? 'block rounded-lg bg-[#C7F464] px-3 py-2 text-sm font-bold text-slate-950'
+              : 'rounded-lg bg-[#C7F464] px-3.5 py-2 text-sm font-bold text-slate-950 hover:bg-[#d6f887] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7F464]'
+          }
+        >
+          Create Account
+        </NavLink>
+      </>
+    );
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col">
@@ -35,41 +97,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-2 md:flex">
-            {isAuthenticated ? (
-              <>
-                <NavLink to="/" end className={navLinkClass}>
-                  Events
-                </NavLink>
-                <NavLink to="/bookings" className={navLinkClass}>
-                  My Bookings
-                </NavLink>
-                {isAdmin && (
-                  <NavLink to="/admin" className={navLinkClass}>
-                    Admin
-                  </NavLink>
-                )}
-                <span className="ml-2 text-xs text-slate-400">{user?.name}</span>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="ml-2 rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:border-slate-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7F464]"
-                >
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <>
-                <NavLink to="/login" className={navLinkClass}>
-                  Sign In
-                </NavLink>
-                <NavLink
-                  to="/register"
-                  className="rounded-lg bg-[#C7F464] px-3.5 py-2 text-sm font-bold text-slate-950 hover:bg-[#d6f887] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7F464]"
-                >
-                  Create Account
-                </NavLink>
-              </>
-            )}
+            {renderNavContent(false)}
           </nav>
 
           <button
@@ -88,58 +116,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             aria-label="Mobile navigation"
             className="border-t border-slate-800 bg-[#111827] px-4 py-3 space-y-2 md:hidden"
           >
-            {isAuthenticated ? (
-              <>
-                <NavLink
-                  to="/"
-                  end
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
-                >
-                  Events
-                </NavLink>
-                <NavLink
-                  to="/bookings"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
-                >
-                  My Bookings
-                </NavLink>
-                {isAdmin && (
-                  <NavLink
-                    to="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
-                  >
-                    Admin
-                  </NavLink>
-                )}
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full rounded-lg border border-slate-700 px-3 py-2 text-left text-sm font-semibold text-slate-200 hover:bg-slate-800"
-                >
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <>
-                <NavLink
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
-                >
-                  Sign In
-                </NavLink>
-                <NavLink
-                  to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg bg-[#C7F464] px-3 py-2 text-sm font-bold text-slate-950"
-                >
-                  Create Account
-                </NavLink>
-              </>
-            )}
+            {renderNavContent(true)}
           </nav>
         )}
       </header>

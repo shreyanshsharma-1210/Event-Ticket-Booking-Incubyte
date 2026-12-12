@@ -68,7 +68,9 @@ describe('Feature 3 — Authentication pages & session management', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' } }),
+          JSON.stringify({
+            error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' },
+          }),
           { status: 401, headers: { 'Content-Type': 'application/json' } },
         ),
       )

@@ -87,7 +87,9 @@ export function EventDetailPage() {
       const booking = await bookEventTickets(token, event.id, validQuantity, logout);
       setConfirmedBooking(booking);
       setEvent((prev) =>
-        prev ? { ...prev, seatsAvailable: Math.max(0, prev.seatsAvailable - booking.tickets) } : prev,
+        prev
+          ? { ...prev, seatsAvailable: Math.max(0, prev.seatsAvailable - booking.tickets) }
+          : prev,
       );
       setQuantityRaw('1');
     } catch (err) {
@@ -99,7 +101,10 @@ export function EventDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/" className="inline-block text-sm font-semibold text-slate-400 hover:text-[#C7F464]">
+      <Link
+        to="/"
+        className="inline-block text-sm font-semibold text-slate-400 hover:text-[#C7F464]"
+      >
         ← Back to Events
       </Link>
 

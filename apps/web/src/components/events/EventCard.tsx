@@ -20,7 +20,9 @@ export function EventCard({ event }: { event: EventItem }) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#111827] transition hover:border-[#C7F464]/50">
-      <div className={`relative h-36 bg-gradient-to-br ${gradient} p-4 flex flex-col justify-between`}>
+      <div
+        className={`relative h-36 bg-gradient-to-br ${gradient} p-4 flex flex-col justify-between`}
+      >
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-slate-950/70 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#C7F464] backdrop-blur">
             {event.category}
@@ -34,7 +36,9 @@ export function EventCard({ event }: { event: EventItem }) {
             <Ticket className="h-3.5 w-3.5 text-[#C7F464]" aria-hidden="true" />
             {soldOut ? 'Sold out' : `${event.seatsAvailable} seats left`}
           </span>
-          <span className="text-base font-extrabold text-white">{formatPrice(event.ticketPrice)}</span>
+          <span className="text-base font-extrabold text-white">
+            {formatPrice(event.ticketPrice)}
+          </span>
         </div>
       </div>
 

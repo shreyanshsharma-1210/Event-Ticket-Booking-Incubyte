@@ -87,7 +87,9 @@ describe('Feature 6 — Search & combined filtering', () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        expect.stringMatching(/\/events\/search\?.*name=Jazz.*venue=Delhi.*category=concert.*minPrice=20.*maxPrice=80/),
+        expect.stringMatching(
+          /\/events\/search\?.*name=Jazz.*venue=Delhi.*category=concert.*minPrice=20.*maxPrice=80/,
+        ),
         expect.anything(),
       );
       expect(screen.getByText(/no upcoming events found/i)).toBeInTheDocument();

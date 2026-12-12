@@ -92,7 +92,10 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
       </div>
 
       {editing && (
-        <form onSubmit={handleEditSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-4 border-t border-slate-800 pt-4">
+        <form
+          onSubmit={handleEditSubmit}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-4 border-t border-slate-800 pt-4"
+        >
           <input
             aria-label="Edit event name"
             value={editName}
@@ -123,7 +126,10 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
         </form>
       )}
 
-      <form onSubmit={handleAddSeatsSubmit} className="flex flex-wrap items-end gap-3 border-t border-slate-800 pt-3">
+      <form
+        onSubmit={handleAddSeatsSubmit}
+        className="flex flex-wrap items-end gap-3 border-t border-slate-800 pt-3"
+      >
         <div>
           <label
             htmlFor={`add-seats-${event.id}`}
