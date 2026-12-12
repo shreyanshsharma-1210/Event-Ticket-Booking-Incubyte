@@ -136,4 +136,105 @@ describe('Feature 10 — Admin event management', () => {
 
     fetchSpy.mockRestore();
   });
+
+  it('edits an event via PUT, rejects invalid add-seats input, and handles duplicate eventCode', async () => {
+    seedAdminSession();
+    const user = userEvent.setup();
+    const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            events: [
+              {
+                id: 'e1',
+                eventCode: 'CON-1',
+                name: 'Existing Event',
+                venue: 'Main Hall',
+                category: 'concert',
+                eventDate: future,
+                ticketPrice: 40,
+                seatsAvailable: 10,
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            event: {
+              id: 'e1',
+              eventCode: 'CON-1',
+              name: 'Updated Event',
+              venue: 'New Hall',
+              category: 'concert',
+              eventDate: future,
+              ticketPrice: 55,
+              seatsAvailable: 10,
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 'DUPLICATE_EVENT_CODE',
+              message: 'An event with this event code already exists.',
+            },
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AdminEventsPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Existing Event')).toBeInTheDocument();
+    });
+
+    // Invalid add-seats input (0) must show validation alert
+    const addSeatsInput = screen.getByLabelText(/seats to add/i);
+    await user.clear(addSeatsInput);
+    await user.type(addSeatsInput, '0');
+    await user.click(screen.getByRole('button', { name: /add seats/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/at least 1 seat/i);
+
+    // Edit and Save Changes -> PUT /api/events/e1
+    await user.click(screen.getByRole('button', { name: /^edit$/i }));
+    const editName = screen.getByLabelText(/edit event name/i);
+    await user.clear(editName);
+    await user.type(editName, 'Updated Event');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Updated Event')).toBeInTheDocument();
+    });
+
+    // Duplicate eventCode error on create
+    await user.type(screen.getByLabelText(/event code/i), 'CON-1');
+    await user.type(screen.getByLabelText(/event name/i), 'Dup Event');
+    await user.type(screen.getByLabelText(/^venue$/i), 'Hall');
+    await user.type(screen.getByLabelText(/event date/i), '2026-12-28T10:00');
+    await user.type(screen.getByLabelText(/ticket price/i), '20');
+    await user.type(screen.getByLabelText(/initial seats/i), '10');
+    await user.click(screen.getByRole('button', { name: /create event/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/already exists/i);
+    });
+
+    fetchSpy.mockRestore();
+  });
 });

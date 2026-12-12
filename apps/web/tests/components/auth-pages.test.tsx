@@ -116,4 +116,25 @@ describe('Feature 3 — Authentication pages & session management', () => {
 
     fetchSpy.mockRestore();
   });
+
+  it('restores authenticated session from localStorage on initial mount', () => {
+    localStorage.setItem('eventpulse_token', 'stored-jwt');
+    localStorage.setItem(
+      'eventpulse_user',
+      JSON.stringify({ id: 'u9', name: 'Restored User', email: 'r@example.com', role: 'user' }),
+    );
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AppLayout>
+            <div>Home</div>
+          </AppLayout>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Restored User')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /sign out/i })).toBeInTheDocument();
+  });
 });

@@ -112,4 +112,46 @@ describe('Feature 7 — Event details & ticket quantity selection', () => {
 
     fetchSpy.mockRestore();
   });
+
+  it('disables booking CTA when event has already started', async () => {
+    seedSession();
+    const past = new Date(Date.now() - 86_400_000).toISOString();
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          events: [
+            {
+              id: 'e3',
+              eventCode: 'CON-3',
+              name: 'Started Concert',
+              venue: 'Arena',
+              category: 'concert',
+              eventDate: past,
+              ticketPrice: 25,
+              seatsAvailable: 10,
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/events/e3']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/events/:id" element={<EventDetailPage />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Started Concert' })).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /event started/i })).toBeDisabled();
+
+    fetchSpy.mockRestore();
+  });
 });

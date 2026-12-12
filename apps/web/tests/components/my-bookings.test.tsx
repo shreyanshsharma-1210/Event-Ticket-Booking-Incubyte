@@ -156,4 +156,66 @@ describe('Feature 9 — My Bookings & cancellation', () => {
     });
     fetchSpy.mockRestore();
   });
+
+  it('shows error alert when cancellation fails on the server', async () => {
+    seedSession();
+    const user = userEvent.setup();
+    const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            bookings: [
+              {
+                id: 'b1',
+                userId: 'u1',
+                eventId: 'e1',
+                tickets: 1,
+                unitPriceAtBooking: 25,
+                totalPrice: 25,
+                status: 'confirmed',
+                bookedAt: new Date().toISOString(),
+                cancelledAt: null,
+                event: {
+                  eventCode: 'CON-1',
+                  name: 'Future Concert',
+                  venue: 'Arena',
+                  category: 'concert',
+                  eventDate: future,
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: 'BOOKING_ALREADY_CANCELLED', message: 'Booking is already cancelled.' },
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <MyBookingsPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /cancel booking/i })).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /cancel booking/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/already cancelled/i);
+    });
+    fetchSpy.mockRestore();
+  });
 });
