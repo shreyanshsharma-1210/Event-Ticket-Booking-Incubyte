@@ -1,11 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 import { ConflictError, NotFoundError, ValidationError } from '../../common/errors.js';
 import { withTransaction } from '../../db/pool.js';
-import type {
-  CreateEventInput,
-  SearchEventsQuery,
-  UpdateEventInput,
-} from './events.validation.js';
+import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.validation.js';
 
 export interface EventRow {
   id: string;
@@ -36,7 +32,8 @@ export function toEventDto(row: EventRow): EventDto {
     name: row.name,
     venue: row.venue,
     category: row.category,
-    eventDate: row.event_date instanceof Date ? row.event_date.toISOString() : String(row.event_date),
+    eventDate:
+      row.event_date instanceof Date ? row.event_date.toISOString() : String(row.event_date),
     ticketPrice: Number(row.ticket_price),
     seatsAvailable: row.seats_available,
   };
@@ -66,7 +63,10 @@ export class EventsRepository {
       return toEventDto(rows[0]!);
     } catch (err) {
       if ((err as { code?: string }).code === '23505') {
-        throw new ConflictError('An event with this event code already exists.', 'DUPLICATE_EVENT_CODE');
+        throw new ConflictError(
+          'An event with this event code already exists.',
+          'DUPLICATE_EVENT_CODE',
+        );
       }
       throw err;
     }
@@ -161,7 +161,10 @@ export class EventsRepository {
       return toEventDto(rows[0]);
     } catch (err) {
       if ((err as { code?: string }).code === '23505') {
-        throw new ConflictError('An event with this event code already exists.', 'DUPLICATE_EVENT_CODE');
+        throw new ConflictError(
+          'An event with this event code already exists.',
+          'DUPLICATE_EVENT_CODE',
+        );
       }
       throw err;
     }

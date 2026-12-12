@@ -45,9 +45,7 @@ describe('Auth unit helpers', () => {
     expect(parsed.name).toBe('Jane Doe');
     expect(parsed.email).toBe('jane.doe@example.com');
 
-    expect(() =>
-      registerSchema.parse({ name: '', email: 'bad-email', password: '123' }),
-    ).toThrow();
+    expect(() => registerSchema.parse({ name: '', email: 'bad-email', password: '123' })).toThrow();
     expect(() => loginSchema.parse({ email: '', password: '' })).toThrow();
   });
 });

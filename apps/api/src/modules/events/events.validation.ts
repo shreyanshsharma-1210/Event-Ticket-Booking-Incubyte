@@ -18,7 +18,10 @@ export const createEventSchema = z.object({
   category: z.string().trim().min(1, 'Category is required.').max(80),
   eventDate: isoDateTimeString,
   ticketPrice: z.number().finite().min(0, 'Ticket price must be non-negative.'),
-  seatsAvailable: z.number().int('Seats must be a whole integer.').min(0, 'Seats cannot be negative.'),
+  seatsAvailable: z
+    .number()
+    .int('Seats must be a whole integer.')
+    .min(0, 'Seats cannot be negative.'),
 });
 
 export const updateEventSchema = createEventSchema
@@ -28,10 +31,7 @@ export const updateEventSchema = createEventSchema
   });
 
 export const addSeatsSchema = z.object({
-  seats: z
-    .number()
-    .int('Seats must be a whole integer.')
-    .min(1, 'At least 1 seat must be added.'),
+  seats: z.number().int('Seats must be a whole integer.').min(1, 'At least 1 seat must be added.'),
 });
 
 const optionalNonNegNumber = z.preprocess(
@@ -54,10 +54,9 @@ export const searchEventsQuerySchema = z
     minPrice: optionalNonNegNumber,
     maxPrice: optionalNonNegNumber,
   })
-  .refine(
-    (q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice,
-    { message: 'minPrice cannot exceed maxPrice.' },
-  )
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: 'minPrice cannot exceed maxPrice.',
+  })
   .refine(
     (q) =>
       q.startDate === undefined ||

@@ -155,31 +155,25 @@ describe('Events CRUD, Search & Add-Seats integration', () => {
     const d5 = futureDate(5);
     const d12 = futureDate(12);
 
-    await request(app)
-      .post('/api/events')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({
-        eventCode: 'SRCH-1',
-        name: 'Indie Rock Night',
-        venue: 'Mumbai Dome',
-        category: 'concert',
-        eventDate: d5,
-        ticketPrice: 40,
-        seatsAvailable: 100,
-      });
+    await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({
+      eventCode: 'SRCH-1',
+      name: 'Indie Rock Night',
+      venue: 'Mumbai Dome',
+      category: 'concert',
+      eventDate: d5,
+      ticketPrice: 40,
+      seatsAvailable: 100,
+    });
 
-    await request(app)
-      .post('/api/events')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({
-        eventCode: 'SRCH-2',
-        name: 'Jazz Evening',
-        venue: 'Delhi Stage',
-        category: 'concert',
-        eventDate: d12,
-        ticketPrice: 90,
-        seatsAvailable: 100,
-      });
+    await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({
+      eventCode: 'SRCH-2',
+      name: 'Jazz Evening',
+      venue: 'Delhi Stage',
+      category: 'concert',
+      eventDate: d12,
+      ticketPrice: 90,
+      seatsAvailable: 100,
+    });
 
     await request(app)
       .post('/api/events')

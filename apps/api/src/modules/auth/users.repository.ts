@@ -40,7 +40,11 @@ export class UsersRepository {
     return rows[0] ?? null;
   }
 
-  async createUser(input: { name: string; email: string; passwordHash: string }): Promise<SafeUser> {
+  async createUser(input: {
+    name: string;
+    email: string;
+    passwordHash: string;
+  }): Promise<SafeUser> {
     const { rows } = await this.pool.query<UserRecord>(
       `INSERT INTO users (name, email, password_hash, role)
        VALUES ($1, $2, $3, 'user')
