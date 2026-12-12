@@ -37,7 +37,10 @@ test.describe('E2E — Responsive & Visual QA (Mobile, Tablet, Desktop)', () => 
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(desktopOverflow).toBe(false);
-    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'desktop-events.png'), fullPage: true });
+    await page.screenshot({
+      path: path.join(SCREENSHOTS_DIR, 'desktop-events.png'),
+      fullPage: true,
+    });
 
     // Tablet (768x1024) on Event Details
     await page.setViewportSize({ width: 768, height: 1024 });
@@ -62,13 +65,19 @@ test.describe('E2E — Responsive & Visual QA (Mobile, Tablet, Desktop)', () => 
     expect(mobileOverflow).toBe(false);
     await page.getByRole('button', { name: /open navigation menu/i }).click();
     await expect(page.getByRole('navigation', { name: /mobile navigation/i })).toBeVisible();
-    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'mobile-events.png'), fullPage: true });
+    await page.screenshot({
+      path: path.join(SCREENSHOTS_DIR, 'mobile-events.png'),
+      fullPage: true,
+    });
 
     // Desktop Admin & My Bookings screenshots
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: /admin event management/i })).toBeVisible();
-    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, 'desktop-admin.png'), fullPage: true });
+    await page.screenshot({
+      path: path.join(SCREENSHOTS_DIR, 'desktop-admin.png'),
+      fullPage: true,
+    });
 
     await page.goto('/bookings');
     await expect(page.getByRole('heading', { name: /my bookings/i })).toBeVisible();

@@ -48,7 +48,9 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     // Delete unbooked event
     await page.getByRole('button', { name: /^delete$/i }).click();
     await page.getByRole('button', { name: /confirm delete/i }).click();
-    await expect(page.getByRole('heading', { name: 'Playwright Summit Updated' })).not.toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Playwright Summit Updated' }),
+    ).not.toBeVisible();
 
     // Sign out, register normal user, verify UI & backend reject admin access
     await page.getByRole('button', { name: /sign out/i }).click();
@@ -79,6 +81,7 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     await page.getByLabel(/email/i).fill('normal@eventpulse.test');
     await page.getByLabel(/password/i).fill('UserPassword123!');
     await page.getByRole('button', { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/$/);
     await page.goto('/admin');
     await expect(page.getByRole('alert')).toContainText(/administrator/i);
   });
@@ -149,7 +152,7 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     expect(crossCancel.status()).toBe(403);
 
     // User 1 views My Bookings and cancels
-    await page.getByRole('link', { name: /my bookings/i }).click();
+    await page.getByRole('link', { name: 'My Bookings', exact: true }).click();
     await expect(page.getByText('Live Jazz Night')).toBeVisible();
     await expect(page.getByText(/\$59\.97/)).toBeVisible();
 
@@ -203,6 +206,7 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
       await page.getByLabel(/email/i).fill(email);
       await page.getByLabel(/password/i).fill('UserPassword123!');
       await page.getByRole('button', { name: /sign in/i }).click();
+      await expect(page).toHaveURL(/\/$/);
       await page.goto(`/events/${eventId}`);
       await expect(page.getByRole('heading', { name: 'Final Seat Show' })).toBeVisible();
     }
@@ -210,6 +214,11 @@ test.describe('E2E — Booking, Cancellation, Admin, Cross-User Security & Concu
     await Promise.all([
       p1.getByRole('button', { name: /confirm booking/i }).click(),
       p2.getByRole('button', { name: /confirm booking/i }).click(),
+    ]);
+
+    await Promise.all([
+      p1.locator('[role="status"], [role="alert"]').first().waitFor({ state: 'visible' }),
+      p2.locator('[role="status"], [role="alert"]').first().waitFor({ state: 'visible' }),
     ]);
 
     const p1Confirmed = await p1
