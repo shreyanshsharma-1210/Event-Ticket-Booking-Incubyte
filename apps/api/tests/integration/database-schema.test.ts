@@ -1,17 +1,19 @@
 import 'dotenv/config';
 import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { runMigrationsUp } from '../../src/db/migrate.js';
+import { runMigrationsDown, runMigrationsUp } from '../../src/db/migrate.js';
 import { setupTestDb, teardownTestDb, truncateTestTables } from '../helpers/db.js';
 
 describe('PostgreSQL schema and migration integration', () => {
   let pool: Pool;
   let testDbUrl: string;
+  let schema: string;
 
   beforeAll(async () => {
     const setup = await setupTestDb();
     pool = setup.pool;
     testDbUrl = setup.testDbUrl;
+    schema = setup.schema;
   });
 
   beforeEach(async () => {
@@ -28,7 +30,12 @@ describe('PostgreSQL schema and migration integration', () => {
   });
 
   it('runs migrations idempotently when invoked repeatedly', async () => {
-    await expect(runMigrationsUp(testDbUrl)).resolves.not.toThrow();
+    await expect(runMigrationsUp(testDbUrl, schema)).resolves.not.toThrow();
+  });
+
+  it('supports migration rollback and reapplication in the disposable test schema', async () => {
+    await expect(runMigrationsDown(testDbUrl, 1, schema)).resolves.not.toThrow();
+    await expect(runMigrationsUp(testDbUrl, schema)).resolves.not.toThrow();
   });
 
   it('creates users, events, and bookings tables with expected columns and types', async () => {
@@ -36,13 +43,16 @@ describe('PostgreSQL schema and migration integration', () => {
       table_name: string;
       column_name: string;
       data_type: string;
-    }>(`
+    }>(
+      `
       SELECT table_name, column_name, data_type
       FROM information_schema.columns
-      WHERE table_schema = 'public'
+      WHERE table_schema = $1
         AND table_name IN ('users', 'events', 'bookings')
       ORDER BY table_name, ordinal_position
-    `);
+    `,
+      [schema],
+    );
 
     const byTable = new Map<string, Map<string, string>>();
     for (const row of rows) {
@@ -196,12 +206,15 @@ describe('PostgreSQL schema and migration integration', () => {
   });
 
   it('creates expected indexes on events and bookings', async () => {
-    const { rows } = await pool.query<{ indexname: string }>(`
+    const { rows } = await pool.query<{ indexname: string }>(
+      `
       SELECT indexname
       FROM pg_indexes
-      WHERE schemaname = 'public'
+      WHERE schemaname = $1
         AND tablename IN ('events', 'bookings')
-    `);
+    `,
+      [schema],
+    );
     const names = rows.map((r) => r.indexname);
     expect(names).toEqual(
       expect.arrayContaining([
