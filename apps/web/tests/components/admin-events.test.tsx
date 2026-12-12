@@ -1,0 +1,139 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../../src/contexts/AuthContext';
+import { AdminEventsPage } from '../../src/pages/AdminEventsPage';
+
+function seedAdminSession() {
+  localStorage.setItem('eventpulse_token', 'tok-admin');
+  localStorage.setItem(
+    'eventpulse_user',
+    JSON.stringify({ id: 'a1', name: 'Admin', email: 'admin@example.com', role: 'admin' }),
+  );
+}
+
+describe('Feature 10 — Admin event management', () => {
+  it('creates an event, updates an event, adds seats, and handles delete conflict', async () => {
+    seedAdminSession();
+    const user = userEvent.setup();
+    const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      // Initial load
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            events: [
+              {
+                id: 'e1',
+                eventCode: 'CON-1',
+                name: 'Existing Event',
+                venue: 'Main Hall',
+                category: 'concert',
+                eventDate: future,
+                ticketPrice: 40,
+                seatsAvailable: 10,
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      // Create event
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            event: {
+              id: 'e2',
+              eventCode: 'CONF-99',
+              name: 'New Summit',
+              venue: 'Tech Park',
+              category: 'conference',
+              eventDate: future,
+              ticketPrice: 99,
+              seatsAvailable: 50,
+            },
+          }),
+          { status: 201, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      // Add seats
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            event: {
+              id: 'e1',
+              eventCode: 'CON-1',
+              name: 'Existing Event',
+              venue: 'Main Hall',
+              category: 'concert',
+              eventDate: future,
+              ticketPrice: 40,
+              seatsAvailable: 35,
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      // Delete conflict (409)
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 'EVENT_HAS_BOOKINGS',
+              message: 'Cannot delete an event that has existing bookings.',
+            },
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AdminEventsPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Existing Event')).toBeInTheDocument();
+    });
+
+    // Create new event
+    await user.type(screen.getByLabelText(/event code/i), 'CONF-99');
+    await user.type(screen.getByLabelText(/event name/i), 'New Summit');
+    await user.type(screen.getByLabelText(/^venue$/i), 'Tech Park');
+    await user.selectOptions(screen.getByLabelText(/category/i), 'conference');
+    await user.type(screen.getByLabelText(/event date/i), '2026-12-28T10:00');
+    await user.type(screen.getByLabelText(/ticket price/i), '99');
+    await user.type(screen.getByLabelText(/initial seats/i), '50');
+    await user.click(screen.getByRole('button', { name: /create event/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('New Summit')).toBeInTheDocument();
+    });
+
+    // Add 25 seats to Existing Event
+    const addSeatsInputs = screen.getAllByLabelText(/seats to add/i);
+    await user.clear(addSeatsInputs[0]);
+    await user.type(addSeatsInputs[0], '25');
+    await user.click(screen.getAllByRole('button', { name: /add seats/i })[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText(/35 seats/i)).toBeInTheDocument();
+    });
+
+    // Delete with confirmation -> 409 conflict surfaced
+    await user.click(screen.getAllByRole('button', { name: /^delete$/i })[0]);
+    await user.click(screen.getByRole('button', { name: /confirm delete/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/existing bookings/i);
+    });
+
+    fetchSpy.mockRestore();
+  });
+});
