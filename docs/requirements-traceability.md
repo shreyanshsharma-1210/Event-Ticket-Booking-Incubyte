@@ -176,7 +176,8 @@
 
 ## 6. Prompt 6 Implementation & Verification Status
 
-- **Verified (`apps/api/tests/unit/auth.test.ts`, `events.test.ts` & `apps/api/tests/integration/auth.test.ts`, `events.test.ts`):**
+- **Verified (`apps/api/tests/unit/auth.test.ts`, `events.test.ts`, `bookings.test.ts` & `apps/api/tests/integration/auth.test.ts`, `events.test.ts`, `bookings.test.ts`):**
   - `AUTH-001`–`AUTH-006`, `BR-010`
   - `EVENT-001`–`EVENT-007`, `BR-001`, `BR-011`
-- **Deferred to Prompt 7+:** `BOOK-001`–`BOOK-007`, `CANCEL-001`–`CANCEL-005`, `UI-001`–`UI-008`, `ADMIN-001`–`ADMIN-004`.
+  - `BOOK-001`–`BOOK-007`, `CANCEL-001`–`CANCEL-005`, `BR-002`–`BR-009`, `SAFE-001`
+- **Deferred to Prompt 8+ (Frontend & E2E):** `UI-001`–`UI-008`, `ADMIN-001`–`ADMIN-004`.

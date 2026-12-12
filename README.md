@@ -27,5 +27,6 @@ Full-stack Event Ticket Booking System built with Node.js, TypeScript, Express, 
 - `POST /api/auth/register` & `POST /api/auth/login` (`bcrypt` + `HS256` JWT)
 - `GET /api/events` & `GET /api/events/search` (JWT-protected upcoming events & multi-criteria filters)
 - `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats` (Admin-only)
+- `POST /api/events/:id/book`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel` (Transactional booking, history, and cancellation)
 
 > **Note:** Full local setup instructions, screenshots, test reports, and the mandatory **My AI Usage** section will be finalized as implementation and verification progress.

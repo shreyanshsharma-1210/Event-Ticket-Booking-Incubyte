@@ -70,6 +70,8 @@ Concurrency tests use Supertest against the live Express server + PostgreSQL con
 4. **Concurrent Book + Cancel:** Fire simultaneous book and cancel on the same event; assert final `seats_available` equals `initial - booked + cancelled`.
 5. **Transaction Rollback Verification:** Force a DB error mid-transaction (e.g., mocked/injected failure after seat update); assert `seats_available` is unchanged and no partial booking row exists.
 
+> **Prompt 7 Status:** Scenarios 1–5 are implemented and verified against live Supabase PostgreSQL (`integration_test` schema) in `apps/api/tests/integration/bookings.test.ts`.
+
 ---
 
 ## 5. Coverage Strategy & Project Quality Goals

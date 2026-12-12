@@ -90,7 +90,7 @@
 ---
 
 ## ADR-009: Concurrent Cancellation Semantics, Search Matching & Error Precedence
-- **Status:** Provisional — Approval Required (`OQ-008`, `OQ-010`, `OQ-012`)
+- **Status:** Adopted Provisionally (Prompt 6–7) — Review/Approval Open (`OQ-008`, `OQ-010`, `OQ-012`)
 - **Decisions (Recommended Provisional):**
   - Concurrent duplicate cancel: first wins (`200 OK`), second returns `409 Conflict` (`BR-009`).
   - Search filters: `AND`-combined, case-insensitive substring (`ILIKE`) on `name`/`venue`, case-insensitive exact on `category`, inclusive date/price bounds, upcoming events only.

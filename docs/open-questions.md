@@ -167,4 +167,4 @@ To implement Prompt 6 without blocking on unconfirmed choices, the recommended p
 - `OQ-002`: `GET /api/events` and `GET /api/events/search` require JWT (`authenticate`) per PDF p.1 (*"Events (Protected)"*).
 - `OQ-003` / `OQ-006`: `DELETE /api/events/:id` returns `409` when bookings exist (`ON DELETE RESTRICT`); `POST /api/events/:id/add-seats` rejects started/past events (`400`).
 - `OQ-009` / `OQ-010` / `OQ-012`: UTC timestamps (`TIMESTAMPTZ` / ISO-8601), layered error precedence (`401 → 403 → 404 → 400 → 409`), and `AND`-combined case-insensitive search filters over upcoming events.
-- `OQ-008` (concurrent cancel status) remains deferred to Prompt 7.
+- `OQ-008` (Prompt 7): Concurrent or repeated `POST /api/bookings/:id/cancel` returns `409 Conflict` (`BOOKING_ALREADY_CANCELLED`) while locking `bookings` then `events` (`SELECT ... FOR UPDATE`) so seats are restored at most once.

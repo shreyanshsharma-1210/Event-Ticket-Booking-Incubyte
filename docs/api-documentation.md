@@ -222,7 +222,8 @@ All date/time values use ISO-8601 UTC format (e.g., `2026-12-20T18:30:00.000Z`) 
   }
 }
 ```
-- **Error Responses:** `400` (`tickets` invalid or past event), `401`, `404` (event not found), `409` (insufficient seats / sold out).
+- **Error Responses:** `400` (`tickets` invalid or `EVENT_ALREADY_STARTED`), `401`, `404` (`EVENT_NOT_FOUND`), `409` (`INSUFFICIENT_SEATS`).
+- **Money & Locking Note:** Total price is computed in exact integer cents (`unit_price_at_booking * tickets`) inside a `SELECT ... FOR UPDATE` transaction on `events`.
 
 ### 4.2 `POST /api/events/:id/add-seats`
 - **Purpose:** Add seats to an existing event.
@@ -281,4 +282,4 @@ All date/time values use ISO-8601 UTC format (e.g., `2026-12-20T18:30:00.000Z`) 
   - Event `eventDate > NOW()` (`400` if event has started/passed — `BR-007`).
   - Atomically updates `status = 'cancelled'`, sets `cancelledAt`, and increments `events.seats_available` by `booking.tickets` (`BR-008`).
 - **Success (`200 OK`):** `{ "booking": { ... } }`
-- **Error Responses:** `400` (invalid ID or event already started), `401`, `403` (not booking owner), `404` (booking not found), `409` (already cancelled).
+- **Error Responses:** `400` (invalid ID or `EVENT_ALREADY_STARTED`), `401`, `403` (`NOT_BOOKING_OWNER`), `404` (`BOOKING_NOT_FOUND`), `409` (`BOOKING_ALREADY_CANCELLED` per `OQ-008`).
