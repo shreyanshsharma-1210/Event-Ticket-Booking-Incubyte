@@ -157,3 +157,14 @@
 | `OQ-002` | Public vs. authenticated `GET /api/events` & `/search` | Auth middleware & frontend routing |
 | `OQ-003`, `OQ-004`, `OQ-005`, `OQ-006`, `OQ-007` | Event mutation/deletion rules with bookings or past dates | DB foreign keys & service rules |
 | `OQ-008`, `OQ-009`, `OQ-010`, `OQ-012` | Concurrency cancel status, UTC timezone, error precedence, search semantics | API contracts & test assertions |
+
+---
+
+## 3. Provisional Adoption Status (Prompt 6)
+
+To implement Prompt 6 without blocking on unconfirmed choices, the recommended provisional options from `docs/architecture-decisions.md` were applied:
+- `OQ-001` / `OQ-011`: Public `/api/auth/register` always creates `role = 'user'`; admin provisioned idempotently via `npm run seed:admin --workspace=@event-booking/api`.
+- `OQ-002`: `GET /api/events` and `GET /api/events/search` require JWT (`authenticate`) per PDF p.1 (*"Events (Protected)"*).
+- `OQ-003` / `OQ-006`: `DELETE /api/events/:id` returns `409` when bookings exist (`ON DELETE RESTRICT`); `POST /api/events/:id/add-seats` rejects started/past events (`400`).
+- `OQ-009` / `OQ-010` / `OQ-012`: UTC timestamps (`TIMESTAMPTZ` / ISO-8601), layered error precedence (`401 → 403 → 404 → 400 → 409`), and `AND`-combined case-insensitive search filters over upcoming events.
+- `OQ-008` (concurrent cancel status) remains deferred to Prompt 7.

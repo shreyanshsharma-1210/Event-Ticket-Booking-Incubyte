@@ -13,6 +13,8 @@ Protected endpoints require:
 Authorization: Bearer <jwt_token>
 ```
 
+> **Admin Provisioning (`OQ-001` Provisional):** Public `POST /api/auth/register` always assigns `role: "user"` (client-supplied roles are ignored). Administrators are provisioned via `npm run seed:admin --workspace=@event-booking/api` using `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` from `.env`.
+
 ### 1.2 Standard Error Response Envelope *(Proposed Design Choice)*
 ```json
 {

@@ -52,7 +52,7 @@
 ---
 
 ## ADR-005: UTC Timestamp Representation (`TIMESTAMPTZ`)
-- **Status:** Provisional — Approval Required (`OQ-009`)
+- **Status:** Adopted Provisionally (Prompt 6) — Review/Approval Open (`OQ-009`)
 - **Context:** Past-event booking (`BR-004`), upcoming listing (`BR-011`), and pre-start cancellation (`BR-007`) compare `event_date` with current time.
 - **Decision (Recommended):** Store all timestamps in PostgreSQL as `TIMESTAMPTZ` (UTC), accept/return ISO-8601 UTC strings in the API, and convert to/from local time only in the React UI.
 - **Alternatives Considered:** Naive `TIMESTAMP` without timezone (breaks across server/client timezones).
@@ -61,7 +61,7 @@
 ---
 
 ## ADR-006: Admin Account Provisioning & Registration Role Protection
-- **Status:** Provisional — Approval Required (`OQ-001`, `OQ-011`)
+- **Status:** Adopted Provisionally (Prompt 6) — Review/Approval Open (`OQ-001`, `OQ-011`)
 - **Context:** Admin endpoints require an Admin user, but public `/api/auth/register` must not allow arbitrary privilege escalation.
 - **Decision (Recommended):** Lock `POST /api/auth/register` to `role = 'user'` (ignoring/rejecting client-supplied `role`), and provide an idempotent CLI/database seed script using `.env` admin credentials to provision the initial Admin.
 - **Alternatives Considered:** Registration secret code (`ADMIN_SECRET`) in request body.
@@ -70,7 +70,7 @@
 ---
 
 ## ADR-007: Public vs. Protected Event Listing & Search
-- **Status:** Provisional — Approval Required (`OQ-002`)
+- **Status:** Adopted Provisionally (Prompt 6) — Review/Approval Open (`OQ-002`)
 - **Context:** PDF p.1 lists `GET /api/events` and `GET /api/events/search` under `Events (Protected)`, while PDF p.2 describes a homepage dashboard displaying upcoming events.
 - **Decision (Needs Confirmation):** Documented as protected (`authenticate` required) in `docs/api-documentation.md` to match PDF p.1 literally; can be switched to public read by removing `authenticate` on those two `GET` routes if you prefer unauthenticated homepage browsing.
 - **Requirements Affected:** `AUTH-006`, `EVENT-003`, `EVENT-004`, `UI-002`, `UI-003`.
@@ -78,7 +78,7 @@
 ---
 
 ## ADR-008: Event Deletion & Mutation with Existing Bookings / Started Events
-- **Status:** Provisional — Approval Required (`OQ-003`, `OQ-004`, `OQ-005`, `OQ-006`, `OQ-007`)
+- **Status:** Adopted Provisionally (Prompt 6) — Review/Approval Open (`OQ-003`, `OQ-004`, `OQ-005`, `OQ-006`, `OQ-007`)
 - **Context:** Deleting or editing events that already have bookings or have started impacts foreign keys and `GET /api/bookings/me`.
 - **Decision (Recommended Provisional):**
   - `ON DELETE RESTRICT` on `bookings.event_id` so `DELETE /api/events/:id` returns `409 Conflict` when bookings exist (preserving user booking history).

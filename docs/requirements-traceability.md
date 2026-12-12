@@ -171,3 +171,12 @@
    - `TC-EVENT-009` depends on `OQ-006` (adding seats after event start).
    - `TC-CANCEL-007` depends on `OQ-008` (exact HTTP status code on concurrent duplicate cancel).
    - `TC-BOOK-006` & `TC-CANCEL-004` boundary comparisons depend on `OQ-009` (timezone standard).
+
+---
+
+## 6. Prompt 6 Implementation & Verification Status
+
+- **Verified (`apps/api/tests/unit/auth.test.ts`, `events.test.ts` & `apps/api/tests/integration/auth.test.ts`, `events.test.ts`):**
+  - `AUTH-001`–`AUTH-006`, `BR-010`
+  - `EVENT-001`–`EVENT-007`, `BR-001`, `BR-011`
+- **Deferred to Prompt 7+:** `BOOK-001`–`BOOK-007`, `CANCEL-001`–`CANCEL-005`, `UI-001`–`UI-008`, `ADMIN-001`–`ADMIN-004`.
