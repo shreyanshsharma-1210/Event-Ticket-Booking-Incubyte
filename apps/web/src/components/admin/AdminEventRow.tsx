@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { EventItem } from '../../types/api';
 import { formatEventDate } from '../../utils/dates';
 import { formatPrice } from '../../utils/money';
+import { Alert } from '../ui/Alert';
 
 interface AdminEventRowProps {
   event: EventItem;
@@ -17,11 +18,16 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
   const [editName, setEditName] = useState(event.name);
   const [editVenue, setEditVenue] = useState(event.venue);
   const [editPrice, setEditPrice] = useState(String(event.ticketPrice));
+  const [rowError, setRowError] = useState<string | null>(null);
 
   const handleAddSeatsSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setRowError(null);
     const qty = Number(seatsInput);
-    if (!Number.isInteger(qty) || qty < 1) return;
+    if (!Number.isInteger(qty) || qty < 1) {
+      setRowError('Please enter at least 1 seat to add.');
+      return;
+    }
     await onAddSeats(event.id, qty);
   };
 
@@ -126,8 +132,11 @@ export function AdminEventRow({ event, onAddSeats, onUpdate, onDelete }: AdminEv
         </form>
       )}
 
+      {rowError && <Alert variant="error">{rowError}</Alert>}
+
       <form
         onSubmit={handleAddSeatsSubmit}
+        noValidate
         className="flex flex-wrap items-end gap-3 border-t border-slate-800 pt-3"
       >
         <div>

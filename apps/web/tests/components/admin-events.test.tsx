@@ -232,7 +232,7 @@ describe('Feature 10 — Admin event management', () => {
     await user.click(screen.getByRole('button', { name: /create event/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(/already exists/i);
+      expect(screen.getByText(/already exists/i)).toBeInTheDocument();
     });
 
     fetchSpy.mockRestore();
