@@ -19,6 +19,7 @@
     "test:api:unit": "npm run test:unit --workspace=@event-booking/api",
     "test:api:integration": "npm run test:integration --workspace=@event-booking/api",
     "test:web": "npm run test --workspace=@event-booking/web",
+    "test:e2e": "npm run test --workspace=@event-booking/e2e",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

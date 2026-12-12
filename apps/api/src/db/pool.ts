@@ -66,7 +66,9 @@ export function getDefaultPool(): Pool {
     if (!url) {
       throw new Error('DATABASE_URL environment variable is not set.');
     }
-    defaultPool = createDbPool(url);
+    defaultPool = createDbPool(url, {
+      schema: process.env.DATABASE_SCHEMA || undefined,
+    });
   }
   return defaultPool;
 }
