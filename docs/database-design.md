@@ -1,6 +1,6 @@
 # PostgreSQL Database Design
 
-**Database Engine:** PostgreSQL 16  
+**Database Provider:** Supabase Managed PostgreSQL (verified on PostgreSQL 17.12 via Session Pooler)  
 **Migration Tool:** `node-pg-migrate` (`apps/api/migrations/1733950000000_initial_schema.sql`)
 
 ---
@@ -49,11 +49,17 @@
 
 ---
 
-## 3. Money & Timestamp Representation
+## 3. Connection, SSL & Test Isolation Architecture
+- **Pool (`apps/api/src/db/pool.ts`):** Lazy `pg.Pool` (`max: 10`) with automatic SSL (`{ rejectUnauthorized: false }`) for remote managed hosts like Supabase and `withTransaction` (`BEGIN` / `COMMIT` / `ROLLBACK` + guaranteed `client.release()`).
+- **Test Isolation (`apps/api/src/db/test-guard.ts`):** Requires either a dedicated `*_test` database (e.g., a second Supabase test project) or a non-`public`, non-system `DATABASE_TEST_SCHEMA` ending with `_test` / starting with `test_` (default: `integration_test`). Table truncation explicitly qualifies `"${schema}".<table>` so `public` cannot be touched by tests.
+
+---
+
+## 4. Money & Timestamp Representation
 - **Money:** Fixed-point `NUMERIC(10, 2)` is used for `ticket_price`, `unit_price_at_booking`, and `total_price` (never floating-point `FLOAT`/`DOUBLE`). `bookings` stores both `unit_price_at_booking` and `total_price` so later event price edits do not alter historical booking totals (`BR-005`).
 - **Timestamps:** `TIMESTAMPTZ` stores UTC-aware timestamps consistently (pending final `OQ-009` confirmation).
 
 ---
 
-## 4. Provisional Referential Integrity (`OQ-003`)
+## 5. Provisional Referential Integrity (`OQ-003`)
 `bookings.user_id` and `bookings.event_id` use `ON DELETE RESTRICT` as a conservative database safeguard so events with existing bookings cannot be deleted silently and historical booking records are protected. Final API/business behavior for `DELETE /api/events/:id` remains pending approval of `OQ-003` in `docs/open-questions.md`.
