@@ -181,3 +181,17 @@
   - `EVENT-001`–`EVENT-007`, `BR-001`, `BR-011`
   - `BOOK-001`–`BOOK-007`, `CANCEL-001`–`CANCEL-005`, `BR-002`–`BR-009`, `SAFE-001`
 - **Deferred to Prompt 8+ (Frontend & E2E):** `UI-001`–`UI-008`, `ADMIN-001`–`ADMIN-004`.
+
+---
+
+## 7. Prompt 8 Frontend Component Verification Status
+
+- **Verified (`apps/web/tests/unit/api-client.test.ts`, `apps/web/tests/components/*.test.tsx`):**
+  - `UI-001` (Register & Login): `LoginPage.tsx`, `RegisterPage.tsx` → `auth-pages.test.tsx`
+  - `UI-002` (Upcoming Events Dashboard): `EventsPage.tsx`, `EventCard.tsx` → `event-discovery.test.tsx`
+  - `UI-003` (Search & Filter): `EventSearchBar.tsx`, `EventsPage.tsx` → `event-search.test.tsx`
+  - `UI-004` & `UI-005` (Book interaction & sold-out/started disabled states): `EventCard.tsx`, `EventDetailPage.tsx` → `event-discovery.test.tsx`, `event-details.test.tsx`, `event-booking.test.tsx`
+  - `UI-006` & `UI-007` (My Bookings & Cancel): `MyBookingsPage.tsx` → `my-bookings.test.tsx`
+  - `UI-008` (Loading/empty/error/a11y/mobile nav): `AppLayout.tsx`, `Alert.tsx`, `Spinner.tsx`, `ErrorBoundary.tsx` → `foundation.test.tsx`, `accessibility-and-app.test.tsx`
+  - `ADMIN-001`–`ADMIN-004` (Admin CRUD & Add Seats): `AdminEventsPage.tsx`, `AdminEventRow.tsx`, `AdminRoute.tsx` → `protected-routes.test.tsx`, `admin-events.test.tsx`
+- **Deferred to Prompt 9:** Playwright full-stack browser E2E journeys and live viewport responsiveness verification.

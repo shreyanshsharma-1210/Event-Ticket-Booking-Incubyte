@@ -29,4 +29,9 @@ Full-stack Event Ticket Booking System built with Node.js, TypeScript, Express, 
 - `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats` (Admin-only)
 - `POST /api/events/:id/book`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel` (Transactional booking, history, and cancellation)
 
+## Implemented Frontend SPA (Prompt 8)
+
+- Dark-mode Ticketgenie-inspired React + Tailwind CSS SPA (`#0B0F19` / `#111827` / `#C7F464` lime accent)
+- Pages: `/login`, `/register`, `/` (Events Discovery & Combined Search), `/events/:id` (Event Details & Integer-Cents Booking), `/bookings` (My Bookings & Cancellation), `/admin` (Admin Event CRUD & Add Seats)
+
 > **Note:** Full local setup instructions, screenshots, test reports, and the mandatory **My AI Usage** section will be finalized as implementation and verification progress.
