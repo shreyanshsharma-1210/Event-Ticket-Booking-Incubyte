@@ -125,9 +125,9 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
     const event = await createEvent({ seatsAvailable: 2 });
     const pastEvent = await createEvent({ eventDate: pastDate(1), seatsAvailable: 10 });
 
-    expect((await request(app).post(`/api/events/${event.id}/book`).send({ tickets: 1 })).status).toBe(
-      401,
-    );
+    expect(
+      (await request(app).post(`/api/events/${event.id}/book`).send({ tickets: 1 })).status,
+    ).toBe(401);
 
     expect(
       (

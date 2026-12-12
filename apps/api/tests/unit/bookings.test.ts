@@ -4,7 +4,10 @@ import {
   assertEventBookable,
   calculateTotalPriceDecimal,
 } from '../../src/modules/bookings/bookings.domain.js';
-import { bookTicketsSchema, bookingIdParamSchema } from '../../src/modules/bookings/bookings.validation.js';
+import {
+  bookTicketsSchema,
+  bookingIdParamSchema,
+} from '../../src/modules/bookings/bookings.validation.js';
 
 describe('Bookings unit & domain rules', () => {
   it('validates ticket quantity as a whole integer >= 1 and booking UUID params', () => {
@@ -15,9 +18,9 @@ describe('Bookings unit & domain rules', () => {
     expect(() => bookTicketsSchema.parse({ tickets: '2' })).toThrow();
     expect(() => bookTicketsSchema.parse({})).toThrow();
 
-    expect(
-      bookingIdParamSchema.parse({ id: '550e8400-e29b-41d4-a716-446655440000' }).id,
-    ).toBe('550e8400-e29b-41d4-a716-446655440000');
+    expect(bookingIdParamSchema.parse({ id: '550e8400-e29b-41d4-a716-446655440000' }).id).toBe(
+      '550e8400-e29b-41d4-a716-446655440000',
+    );
     expect(() => bookingIdParamSchema.parse({ id: 'not-a-uuid' })).toThrow();
   });
 

@@ -55,7 +55,10 @@ export function assertBookingCancellable(params: {
   nowMs?: number;
 }): void {
   if (params.bookingUserId !== params.actorUserId) {
-    throw new ForbiddenError('Only the booking owner can cancel this booking.', 'NOT_BOOKING_OWNER');
+    throw new ForbiddenError(
+      'Only the booking owner can cancel this booking.',
+      'NOT_BOOKING_OWNER',
+    );
   }
   if (params.status !== 'confirmed') {
     throw new ConflictError('Booking is already cancelled.', 'BOOKING_ALREADY_CANCELLED');

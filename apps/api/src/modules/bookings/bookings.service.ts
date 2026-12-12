@@ -6,11 +6,7 @@ import {
   assertEventBookable,
   calculateTotalPriceDecimal,
 } from './bookings.domain.js';
-import type {
-  BookingDto,
-  BookingHistoryDto,
-  BookingsRepository,
-} from './bookings.repository.js';
+import type { BookingDto, BookingHistoryDto, BookingsRepository } from './bookings.repository.js';
 
 export class BookingsService {
   constructor(
