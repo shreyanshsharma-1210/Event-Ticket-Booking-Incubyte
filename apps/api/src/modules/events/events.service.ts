@@ -1,6 +1,7 @@
 import type {
   AddSeatsInput,
   CreateEventInput,
+  PauseEventInput,
   SearchEventsQuery,
   UpdateEventInput,
 } from './events.validation.js';
@@ -36,6 +37,11 @@ export class EventsService {
 
   async addSeats(id: string, input: AddSeatsInput): Promise<{ event: EventDto }> {
     const event = await this.eventsRepo.addSeats(id, input.seats);
+    return { event };
+  }
+
+  async setEventPaused(id: string, input: PauseEventInput): Promise<{ event: EventDto }> {
+    const event = await this.eventsRepo.setPaused(id, input.isPaused);
     return { event };
   }
 }

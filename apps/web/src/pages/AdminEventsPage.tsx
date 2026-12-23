@@ -7,6 +7,7 @@ import {
   createEvent,
   deleteEvent,
   fetchUpcomingEvents,
+  setEventPaused,
   updateEvent,
 } from '../services/eventsService';
 import {
@@ -288,6 +289,23 @@ export function AdminEventsPage() {
       showToast(`Updated "${updated.name}".`, 'success');
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Unable to update event.');
+    }
+  };
+
+  const handleTogglePause = async (eventId: string, isPaused: boolean) => {
+    if (!token) return;
+    setError(null);
+    setFeedback(null);
+    try {
+      const updated = await setEventPaused(token, eventId, isPaused);
+      setEvents((prev) => prev.map((ev) => (ev.id === eventId ? updated : ev)));
+      const msg = isPaused
+        ? `Paused "${updated.name}". Bookings are currently on hold.`
+        : `Resumed "${updated.name}". Bookings are now open.`;
+      setFeedback(msg);
+      showToast(msg, 'info');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Unable to update pause status.');
     }
   };
 
@@ -626,6 +644,7 @@ export function AdminEventsPage() {
                     ticketsBooked={counts?.ticketsBooked ?? 0}
                     onAddSeats={handleAddSeats}
                     onUpdate={handleUpdate}
+                    onTogglePause={handleTogglePause}
                     onDelete={handleDelete}
                   />
                 );

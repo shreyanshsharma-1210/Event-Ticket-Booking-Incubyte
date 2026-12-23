@@ -116,3 +116,18 @@ export async function addSeatsToEvent(
   });
   return data.event;
 }
+
+export async function setEventPaused(
+  token: string,
+  eventId: string,
+  isPaused: boolean,
+  onUnauthorized?: () => void,
+): Promise<EventItem> {
+  const data = await apiRequest<{ event: EventItem }>(`/events/${eventId}/pause`, {
+    method: 'PATCH',
+    token,
+    body: { isPaused },
+    onUnauthorized,
+  });
+  return data.event;
+}

@@ -398,7 +398,7 @@ describe('Feature 10 — Admin event management', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /^resume$/i })).toBeInTheDocument();
     });
-    expect(screen.getByText(/paused/i)).toBeInTheDocument();
+    expect(screen.getByText(/^paused$/i)).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledWith(
       expect.stringMatching(/\/events\/e1\/pause$/),
       expect.objectContaining({

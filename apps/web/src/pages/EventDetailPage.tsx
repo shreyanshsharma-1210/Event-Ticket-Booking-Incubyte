@@ -31,6 +31,7 @@ export function EventDetailPage() {
 
   const [tickets, setTickets] = useState(1);
   const [bookingError, setBookingError] = useState<string | null>(null);
+  const [pausedModalOpen, setPausedModalOpen] = useState(false);
   const [maxTicketsModalOpen, setMaxTicketsModalOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -89,6 +90,11 @@ export function EventDetailPage() {
     if (!event || submitting) return;
     setBookingError(null);
 
+    if (event.isPaused) {
+      setPausedModalOpen(true);
+      return;
+    }
+
     if (!Number.isInteger(tickets) || tickets < 1) {
       setBookingError('Ticket quantity must be at least 1.');
       return;
@@ -137,6 +143,11 @@ export function EventDetailPage() {
       showToast('Booking confirmed!', 'success');
     } catch (err) {
       setReviewOpen(false);
+      if (err instanceof ApiClientError && err.code === 'EVENT_PAUSED') {
+        setEvent((prev) => (prev ? { ...prev, isPaused: true } : prev));
+        setPausedModalOpen(true);
+        return;
+      }
       setBookingError(
         err instanceof ApiClientError ? err.message : 'Booking could not be completed.',
       );
@@ -436,6 +447,29 @@ export function EventDetailPage() {
           </div>
         </section>
       )}
+
+      {/* Booking Paused Dialog */}
+      <Modal
+        open={pausedModalOpen}
+        onClose={() => setPausedModalOpen(false)}
+        title="Booking Paused"
+        subtitle={event.name}
+      >
+        <div className="space-y-5">
+          <p className="text-sm text-[var(--ep-text-secondary)]">
+            Booking is currently paused for this event.
+          </p>
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => setPausedModalOpen(false)}
+              className="h-11 rounded-full bg-[var(--ep-accent)] px-7 text-xs font-semibold tracking-[0.06em] text-[var(--ep-accent-contrast)] hover:bg-[var(--ep-accent-hover)] transition-colors"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Max Tickets Limit Dialog */}
       <Modal

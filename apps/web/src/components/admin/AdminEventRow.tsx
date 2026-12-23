@@ -12,6 +12,7 @@ interface AdminEventRowProps {
   ticketsBooked?: number;
   onAddSeats: (eventId: string, seats: number) => Promise<void>;
   onUpdate: (eventId: string, name: string, venue: string, ticketPrice: number) => Promise<void>;
+  onTogglePause?: (eventId: string, isPaused: boolean) => Promise<void>;
   onDelete: (eventId: string) => Promise<void>;
 }
 
@@ -21,6 +22,7 @@ export function AdminEventRow({
   ticketsBooked = 0,
   onAddSeats,
   onUpdate,
+  onTogglePause,
   onDelete,
 }: AdminEventRowProps) {
   const [seatsInput, setSeatsInput] = useState('10');
@@ -85,6 +87,7 @@ export function AdminEventRow({
                 {event.eventCode}
               </span>
               <StatusBadge tone="neutral">{event.category}</StatusBadge>
+              {event.isPaused && <StatusBadge tone="gold">Paused</StatusBadge>}
               {started ? (
                 <StatusBadge tone="neutral">Started</StatusBadge>
               ) : event.seatsAvailable === 0 ? (
@@ -118,6 +121,16 @@ export function AdminEventRow({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onTogglePause && (
+            <button
+              type="button"
+              onClick={() => onTogglePause(event.id, !event.isPaused)}
+              className="rounded-full border border-[var(--ep-border-subtle)] px-4 py-1.5 text-xs font-medium tracking-[0.04em] text-[var(--ep-text-primary)] hover:border-[var(--ep-accent)] transition-colors"
+            >
+              {event.isPaused ? 'Resume' : 'Pause'}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setEditing((v) => !v)}

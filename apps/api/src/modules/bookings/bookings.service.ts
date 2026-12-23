@@ -37,7 +37,13 @@ export class BookingsService {
         throw new NotFoundError('Event not found.', 'EVENT_NOT_FOUND');
       }
 
-      assertEventBookable(event.event_date, event.seats_available, tickets);
+      assertEventBookable(
+        event.event_date,
+        event.seats_available,
+        tickets,
+        Date.now(),
+        event.is_paused,
+      );
 
       const totalPrice = calculateTotalPriceDecimal(event.ticket_price, tickets);
       await this.bookingsRepo.decrementEventSeats(client, event.id, tickets);

@@ -17,6 +17,7 @@ export function createEventsRouter(pool: Pool): Router {
   router.put('/:id', authenticate, requireAdmin, eventsController.update);
   router.delete('/:id', authenticate, requireAdmin, eventsController.delete);
   router.post('/:id/add-seats', authenticate, requireAdmin, eventsController.addSeats);
+  router.patch('/:id/pause', authenticate, requireAdmin, eventsController.setPaused);
 
   return router;
 }

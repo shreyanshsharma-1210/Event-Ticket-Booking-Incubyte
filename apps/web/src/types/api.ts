@@ -16,6 +16,7 @@ export interface EventItem {
   eventDate: string;
   ticketPrice: number;
   seatsAvailable: number;
+  isPaused?: boolean;
 }
 
 export interface BookingItem {

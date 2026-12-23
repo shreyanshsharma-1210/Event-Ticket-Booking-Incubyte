@@ -12,6 +12,7 @@ export interface EventRow {
   event_date: Date;
   ticket_price: string;
   seats_available: number;
+  is_paused: boolean;
 }
 
 export interface EventDto {
@@ -23,6 +24,7 @@ export interface EventDto {
   eventDate: string;
   ticketPrice: number;
   seatsAvailable: number;
+  isPaused: boolean;
 }
 
 export function toEventDto(row: EventRow): EventDto {
@@ -36,10 +38,11 @@ export function toEventDto(row: EventRow): EventDto {
       row.event_date instanceof Date ? row.event_date.toISOString() : String(row.event_date),
     ticketPrice: Number(row.ticket_price),
     seatsAvailable: row.seats_available,
+    isPaused: row.is_paused,
   };
 }
 
-const EVENT_COLUMNS = `id, event_code, name, venue, category, event_date, ticket_price, seats_available`;
+const EVENT_COLUMNS = `id, event_code, name, venue, category, event_date, ticket_price, seats_available, is_paused`;
 
 export class EventsRepository {
   constructor(private readonly pool: Pool) {}
@@ -213,5 +216,19 @@ export class EventsRepository {
       );
       return toEventDto(updated[0]!);
     });
+  }
+
+  async setPaused(id: string, isPaused: boolean): Promise<EventDto> {
+    const { rows } = await this.pool.query<EventRow>(
+      `UPDATE events
+       SET is_paused = $1, updated_at = NOW()
+       WHERE id = $2
+       RETURNING ${EVENT_COLUMNS}`,
+      [isPaused, id],
+    );
+    if (!rows[0]) {
+      throw new NotFoundError('Event not found.', 'EVENT_NOT_FOUND');
+    }
+    return toEventDto(rows[0]);
   }
 }

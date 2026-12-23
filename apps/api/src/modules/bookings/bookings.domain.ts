@@ -42,7 +42,11 @@ export function assertEventBookable(
   seatsAvailable: number,
   tickets: number,
   nowMs = Date.now(),
+  isPaused = false,
 ): void {
+  if (isPaused) {
+    throw new ConflictError('Booking is currently paused for this event.', 'EVENT_PAUSED');
+  }
   const startMs = eventDate instanceof Date ? eventDate.getTime() : Date.parse(eventDate);
   if (startMs <= nowMs) {
     throw new ValidationError(

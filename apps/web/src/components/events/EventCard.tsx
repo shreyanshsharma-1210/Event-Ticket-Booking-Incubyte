@@ -34,6 +34,8 @@ export function EventCard({ event }: EventCardProps) {
             </p>
             {started ? (
               <StatusBadge tone="neutral">Event started</StatusBadge>
+            ) : event.isPaused ? (
+              <StatusBadge tone="gold">Paused</StatusBadge>
             ) : soldOut ? (
               <StatusBadge tone="danger">SOLD OUT</StatusBadge>
             ) : (

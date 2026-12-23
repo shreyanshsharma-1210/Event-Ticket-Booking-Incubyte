@@ -3,6 +3,7 @@ import {
   addSeatsSchema,
   createEventSchema,
   eventIdParamSchema,
+  pauseEventSchema,
   searchEventsQuerySchema,
   updateEventSchema,
 } from './events.validation.js';
@@ -66,6 +67,17 @@ export class EventsController {
       const { id } = eventIdParamSchema.parse(req.params);
       const input = addSeatsSchema.parse(req.body);
       const result = await this.eventsService.addSeats(id, input);
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  setPaused = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { id } = eventIdParamSchema.parse(req.params);
+      const input = pauseEventSchema.parse(req.body);
+      const result = await this.eventsService.setEventPaused(id, input);
       res.status(200).json(result);
     } catch (err) {
       next(err);

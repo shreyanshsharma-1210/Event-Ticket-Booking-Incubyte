@@ -5,6 +5,7 @@ export interface LockedEventForBooking {
   event_date: Date;
   ticket_price: string;
   seats_available: number;
+  is_paused: boolean;
 }
 
 export interface BookingRow {
@@ -89,7 +90,7 @@ export class BookingsRepository {
     eventId: string,
   ): Promise<LockedEventForBooking | null> {
     const { rows } = await client.query<LockedEventForBooking>(
-      `SELECT id, event_date, ticket_price, seats_available
+      `SELECT id, event_date, ticket_price, seats_available, is_paused
        FROM events
        WHERE id = $1
        FOR UPDATE`,

@@ -43,6 +43,10 @@ export const addSeatsSchema = z.object({
     .max(1_000_000, 'Seats to add exceeds maximum supported batch size.'),
 });
 
+export const pauseEventSchema = z.object({
+  isPaused: z.boolean(),
+});
+
 const optionalNonNegNumber = z.preprocess(
   (v) => (v === undefined || String(v).trim() === '' ? undefined : Number(String(v).trim())),
   z
@@ -81,4 +85,5 @@ export const searchEventsQuerySchema = z
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+export type PauseEventInput = z.infer<typeof pauseEventSchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
