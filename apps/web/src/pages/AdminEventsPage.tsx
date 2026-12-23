@@ -27,7 +27,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { useToast } from '../components/ui/toast-context';
 
 type AdminTab = 'overview' | 'events' | 'create' | 'bookings';
-type EventStatusFilter = 'all' | 'upcoming' | 'low' | 'sold-out';
+type EventStatusFilter = 'all' | 'upcoming' | 'paused' | 'low' | 'sold-out';
 type EventSort = 'date-asc' | 'date-desc' | 'price-asc' | 'price-desc' | 'seats-desc';
 
 export function AdminEventsPage() {
@@ -130,6 +130,7 @@ export function AdminEventsPage() {
       if (cityQ && !ev.venue.toLowerCase().includes(cityQ)) {
         return false;
       }
+      if (statusFilter === 'paused' && !ev.isPaused) return false;
       if (statusFilter === 'sold-out' && ev.seatsAvailable !== 0) return false;
       if (statusFilter === 'low' && (ev.seatsAvailable === 0 || ev.seatsAvailable > 5)) {
         return false;
@@ -608,6 +609,7 @@ export function AdminEventsPage() {
             >
               <option value="all">All statuses</option>
               <option value="upcoming">Upcoming</option>
+              <option value="paused">Paused</option>
               <option value="low">Low inventory (≤ 5)</option>
               <option value="sold-out">Sold out</option>
             </select>

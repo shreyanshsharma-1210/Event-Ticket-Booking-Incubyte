@@ -219,6 +219,7 @@ export function EventDetailPage() {
                 {event.eventCode}
               </span>
               <StatusBadge tone="neutral">{event.category}</StatusBadge>
+              {event.isPaused && <StatusBadge tone="gold">Paused</StatusBadge>}
               {started ? (
                 <StatusBadge tone="neutral">Event started</StatusBadge>
               ) : soldOut ? (
@@ -377,7 +378,8 @@ export function EventDetailPage() {
                 disabled={
                   !canBook ||
                   submitting ||
-                  (tickets > event.seatsAvailable && event.seatsAvailable <= MAX_TICKETS_PER_BOOKING)
+                  (tickets > event.seatsAvailable &&
+                    event.seatsAvailable <= MAX_TICKETS_PER_BOOKING)
                 }
                 onClick={handleOpenReview}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ep-accent)] px-6 text-xs font-semibold tracking-[0.06em] text-[var(--ep-accent-contrast)] hover:bg-[var(--ep-accent-hover)] disabled:cursor-not-allowed disabled:opacity-45 transition-colors"
