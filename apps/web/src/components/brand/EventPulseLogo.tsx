@@ -17,9 +17,9 @@ const SIZE_MAP = {
 };
 
 const IMG_HEIGHT_MAP = {
-  sm: 'h-7',
-  md: 'h-9',
-  lg: 'h-12',
+  sm: 'h-8 sm:h-9',
+  md: 'h-10 sm:h-11',
+  lg: 'h-14',
   xl: 'h-16',
 };
 
@@ -84,16 +84,12 @@ export function EventPulseLogo({
   }
 
   if (variant === 'full') {
+    const logoSrc = isLight ? '/brand/evenue-logo-light.png' : '/brand/evenue-logo-dark.png';
+
     return (
-      <span
-        className={`inline-flex items-center leading-none ${
-          isLight
-            ? 'rounded-full bg-[#090909] px-3 py-1 border border-[var(--ep-border-strong)]'
-            : ''
-        } ${className}`}
-      >
+      <span className={`inline-flex items-center leading-none ${className}`}>
         <img
-          src="/brand/evenue-logo.png"
+          src={logoSrc}
           alt="Evenue"
           className={`${IMG_HEIGHT_MAP[size]} w-auto object-contain select-none`}
         />

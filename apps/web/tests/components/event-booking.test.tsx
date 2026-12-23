@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -240,6 +240,170 @@ describe('Feature 8 — Booking & confirmation', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(/exceeds available seats/i);
       expect(screen.getByText(/2 seats currently available/i)).toBeInTheDocument();
     });
+
+    fetchSpy.mockRestore();
+  });
+
+  it.each([4, 5])(
+    'allows booking %i tickets (within the 5-ticket maximum)',
+    async (ticketCount) => {
+      seedSession();
+      const user = userEvent.setup();
+      const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              events: [
+                {
+                  id: 'e1',
+                  eventCode: 'CON-1',
+                  name: 'Neon Symphony',
+                  venue: 'Bengaluru Dome',
+                  category: 'concert',
+                  eventDate: future,
+                  ticketPrice: 20,
+                  seatsAvailable: 10,
+                },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              booking: {
+                id: `b-${ticketCount}`,
+                userId: 'u1',
+                eventId: 'e1',
+                tickets: ticketCount,
+                unitPriceAtBooking: 20,
+                totalPrice: ticketCount * 20,
+                status: 'confirmed',
+                bookedAt: new Date().toISOString(),
+                cancelledAt: null,
+              },
+            }),
+            { status: 201, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+
+      render(
+        <MemoryRouter initialEntries={['/events/e1']}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/events/:id" element={<EventDetailPage />} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByRole('heading', { name: 'Neon Symphony' })).toBeInTheDocument();
+      });
+
+      const qtyInput = screen.getByLabelText(/ticket quantity/i);
+      const increaseBtn = screen.getByRole('button', { name: /increase tickets/i });
+      for (let i = 1; i < ticketCount; i += 1) {
+        await user.click(increaseBtn);
+      }
+      expect(qtyInput).toHaveValue(ticketCount);
+
+      await user.click(screen.getByRole('button', { name: /^book tickets$/i }));
+      expect(screen.getByRole('dialog')).toHaveTextContent(/review your booking/i);
+
+      await user.click(screen.getByRole('button', { name: /confirm booking/i }));
+
+      await waitFor(() => {
+        expect(screen.getByRole('dialog')).toHaveTextContent(/booking confirmed/i);
+      });
+
+      expect(fetchSpy).toHaveBeenCalledWith(
+        expect.stringMatching(/\/events\/e1\/book$/),
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({ tickets: ticketCount }),
+        }),
+      );
+
+      fetchSpy.mockRestore();
+    },
+  );
+
+  it('shows a popup dialog when attempting to buy 6 tickets via + button or manual input', async () => {
+    seedSession();
+    const user = userEvent.setup();
+    const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          events: [
+            {
+              id: 'e1',
+              eventCode: 'CON-1',
+              name: 'Neon Symphony',
+              venue: 'Bengaluru Dome',
+              category: 'concert',
+              eventDate: future,
+              ticketPrice: 20,
+              seatsAvailable: 10,
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/events/e1']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/events/:id" element={<EventDetailPage />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Neon Symphony' })).toBeInTheDocument();
+    });
+
+    const qtyInput = screen.getByLabelText(/ticket quantity/i);
+    const increaseBtn = screen.getByRole('button', { name: /increase tickets/i });
+
+    // Increment from 1 -> 5, then click + again to attempt 6
+    for (let i = 0; i < 4; i += 1) {
+      await user.click(increaseBtn);
+    }
+    expect(qtyInput).toHaveValue(5);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(increaseBtn);
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      /not more than 5 tickets can be bought at a time/i,
+    );
+    expect(qtyInput).toHaveValue(5);
+
+    await user.click(screen.getByRole('button', { name: /^ok$/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Also verify typing 6 and clicking Book Tickets shows the popup dialog instead of review/API call
+    fireEvent.change(qtyInput, { target: { value: '6' } });
+    expect(qtyInput).toHaveValue(6);
+    await user.click(screen.getByRole('button', { name: /^book tickets$/i }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent(/not more than 5 tickets can be bought at a time/i);
+    expect(dialog).not.toHaveTextContent(/review your booking/i);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: /^ok$/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(qtyInput).toHaveValue(5);
 
     fetchSpy.mockRestore();
   });

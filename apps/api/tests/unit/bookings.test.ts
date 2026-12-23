@@ -1,17 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import type { Pool, PoolClient } from 'pg';
+import { describe, expect, it, vi } from 'vitest';
+import { ValidationError } from '../../src/common/errors.js';
 import {
   assertBookingCancellable,
   assertEventBookable,
+  assertMaxTicketsPerBooking,
   calculateTotalPriceDecimal,
 } from '../../src/modules/bookings/bookings.domain.js';
+import type { BookingsRepository } from '../../src/modules/bookings/bookings.repository.js';
+import { BookingsService } from '../../src/modules/bookings/bookings.service.js';
 import {
   bookTicketsSchema,
   bookingIdParamSchema,
 } from '../../src/modules/bookings/bookings.validation.js';
 
 describe('Bookings unit & domain rules', () => {
-  it('validates ticket quantity as a whole integer >= 1 and booking UUID params', () => {
+  it('validates ticket quantity as a whole integer between 1 and 5 and booking UUID params', () => {
     expect(bookTicketsSchema.parse({ tickets: 2 }).tickets).toBe(2);
+    expect(bookTicketsSchema.parse({ tickets: 4 }).tickets).toBe(4);
+    expect(bookTicketsSchema.parse({ tickets: 5 }).tickets).toBe(5);
+    expect(() => bookTicketsSchema.parse({ tickets: 6 })).toThrow(/not more than 5 tickets/i);
     expect(() => bookTicketsSchema.parse({ tickets: 0 })).toThrow();
     expect(() => bookTicketsSchema.parse({ tickets: -3 })).toThrow();
     expect(() => bookTicketsSchema.parse({ tickets: 1.5 })).toThrow();
@@ -79,5 +87,59 @@ describe('Bookings unit & domain rules', () => {
         eventDate: past,
       }),
     ).toThrow(/started/i);
+  });
+
+  it('enforces maximum 5 tickets per booking in domain and BookingsService (4, 5, and 6 tickets)', async () => {
+    expect(() => assertMaxTicketsPerBooking(4)).not.toThrow();
+    expect(() => assertMaxTicketsPerBooking(5)).not.toThrow();
+    expect(() => assertMaxTicketsPerBooking(6)).toThrow(ValidationError);
+    expect(() => assertMaxTicketsPerBooking(6)).toThrow(/not more than 5 tickets/i);
+
+    const mockClient = {
+      query: vi.fn().mockResolvedValue({ rows: [] }),
+      release: vi.fn(),
+    } as unknown as PoolClient;
+    const mockPool = {
+      connect: vi.fn().mockResolvedValue(mockClient),
+    } as unknown as Pool;
+
+    const mockRepo = {
+      lockEventForBooking: vi.fn().mockResolvedValue({
+        id: 'evt-1',
+        event_date: new Date(Date.now() + 86_400_000),
+        ticket_price: '20.00',
+        seats_available: 10,
+      }),
+      decrementEventSeats: vi.fn().mockResolvedValue(undefined),
+      insertBooking: vi.fn().mockImplementation(async (_client, input) => ({
+        id: 'bkg-1',
+        userId: input.userId,
+        eventId: input.eventId,
+        tickets: input.tickets,
+        unitPriceAtBooking: Number(input.unitPrice),
+        totalPrice: Number(input.totalPrice),
+        status: 'confirmed',
+        bookedAt: new Date().toISOString(),
+        cancelledAt: null,
+      })),
+    } as unknown as BookingsRepository;
+
+    const service = new BookingsService(mockPool, mockRepo);
+
+    const res4 = await service.bookTickets('user-1', 'evt-1', 4);
+    expect(res4.booking.tickets).toBe(4);
+    expect(res4.booking.totalPrice).toBe(80);
+
+    const res5 = await service.bookTickets('user-1', 'evt-1', 5);
+    expect(res5.booking.tickets).toBe(5);
+    expect(res5.booking.totalPrice).toBe(100);
+
+    const connectCallsBefore6 = (mockPool.connect as ReturnType<typeof vi.fn>).mock.calls.length;
+    await expect(service.bookTickets('user-1', 'evt-1', 6)).rejects.toThrow(
+      /not more than 5 tickets/i,
+    );
+    expect((mockPool.connect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(
+      connectCallsBefore6,
+    );
   });
 });

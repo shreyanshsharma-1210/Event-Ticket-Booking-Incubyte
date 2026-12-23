@@ -6,6 +6,7 @@ import { getJwtConfig } from '../auth/jwt.js';
 import {
   assertBookingCancellable,
   assertEventBookable,
+  assertMaxTicketsPerBooking,
   calculateTotalPriceDecimal,
 } from './bookings.domain.js';
 import type { BookingDto, BookingHistoryDto, BookingsRepository } from './bookings.repository.js';
@@ -28,6 +29,8 @@ export class BookingsService {
     eventId: string,
     tickets: number,
   ): Promise<{ booking: BookingDto }> {
+    assertMaxTicketsPerBooking(tickets);
+
     const booking = await withTransaction(this.pool, async (client: PoolClient) => {
       const event = await this.bookingsRepo.lockEventForBooking(client, eventId);
       if (!event) {

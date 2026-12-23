@@ -57,12 +57,19 @@ describe('Phase 2 — Brand, Theme, Profile & Settings', () => {
 
     expect(screen.getByRole('img', { name: 'Evenue' })).toHaveAttribute(
       'src',
-      '/brand/evenue-logo.png',
+      '/brand/evenue-logo-dark.png',
     );
     expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(1);
     expect(container.querySelector('.animate-spin')).toBeNull();
     expect(screen.getByText('Find your scene. Discover. Book. Experience.')).toBeInTheDocument();
     expect(screen.getByText('Finding events near you')).toBeInTheDocument();
+  });
+
+  it('renders light-theme Evenue logo variant without a dark pill container', () => {
+    const { container } = render(<EventPulseLogo variant="full" size="sm" tone="light" />);
+    const logo = screen.getByRole('img', { name: 'Evenue' });
+    expect(logo).toHaveAttribute('src', '/brand/evenue-logo-light.png');
+    expect(container.querySelector('.bg-\\[\\#090909\\]')).toBeNull();
   });
 
   it('displays consumer-facing regular user profile without technical details and supports Sign out', async () => {

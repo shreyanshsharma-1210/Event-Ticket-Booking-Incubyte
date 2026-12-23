@@ -65,13 +65,13 @@ Local visual evidence generated against the running application covers:
 
 ## 4. Technology Stack
 
-| Layer            | Technologies                                                                                                                                          |
-| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frontend**     | React 19, TypeScript 5.8, Vite 6, Tailwind CSS 4, React Router 7, Lucide Icons, `qrcode`, Fontsource (`Playfair Display`, `DM Sans`, `IBM Plex Mono`) |
-| **Backend**      | Node.js, TypeScript, Express, Zod, `bcrypt`, `jsonwebtoken`, `pg`, `node-pg-migrate`                                                                  |
-| **Database**     | PostgreSQL (Supabase-managed Session Pooler with SSL)                                                                                                 |
-| **Testing & QA** | Vitest, React Testing Library, Supertest, Playwright (Chromium)                                                                                       |
-| **Tooling**      | ESLint, Prettier, npm workspaces                                                                                                                      |
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript 5.8, Vite 6, Tailwind CSS 4, React Router 7, Lucide Icons, `qrcode`, Fontsource (`Playfair Display`, `DM Sans`, `IBM Plex Mono`) |
+| **Backend** | Node.js, TypeScript, Express, Zod, `bcrypt`, `jsonwebtoken`, `pg`, `node-pg-migrate` |
+| **Database** | PostgreSQL (Supabase-managed Session Pooler with SSL) |
+| **Testing & QA** | Vitest, React Testing Library, Supertest, Playwright (Chromium) |
+| **Tooling** | ESLint, Prettier, npm workspaces |
 
 ---
 
@@ -100,7 +100,6 @@ Development followed a strict **`RED → GREEN → REFACTOR`** workflow across m
 3. **REFACTOR:** Clean up duplication, extract shared helpers/validators, and re-verify all suites.
 
 **Testing Layers:**
-
 - **Backend Unit Tests ([apps/api/tests/unit](apps/api/tests/unit)):** Pure domain price arithmetic, date/cancellation rules, password/email Zod schemas, and test-schema safety guards.
 - **Backend Integration Tests ([apps/api/tests/integration](apps/api/tests/integration)):** Live PostgreSQL tests against an isolated `integration_test` schema covering migrations, rollback, concurrent seat races, double-cancel prevention, and QR ticket ownership.
 - **Frontend Unit & Component Tests ([apps/web/tests](apps/web/tests)):** React Testing Library tests for auth flows, search range validation, booking review/confirmation, 9-ticket QR modal, and admin CRUD.
@@ -110,23 +109,22 @@ Development followed a strict **`RED → GREEN → REFACTOR`** workflow across m
 
 ## 7. Verified Test & Build Results
 
-| Check                               | Command                        |                                                                                        Verified Result |
-| :---------------------------------- | :----------------------------- | -----------------------------------------------------------------------------------------------------: |
-| **Backend Unit Tests**              | `npm run test:api:unit`        |                                                                                **19 passed** (5 files) |
-| **Backend Integration Tests**       | `npm run test:api:integration` |                                                                                **30 passed** (5 files) |
-| **Frontend Unit & Component Tests** | `npm run test:web`             |                                                                               **46 passed** (16 files) |
-| **Playwright E2E Tests**            | `npm run test:e2e`             |                                                                                 **6 passed** (3 specs) |
-| **TypeScript Typecheck**            | `npm run typecheck`            |                                                                             **Passed** (`api` & `web`) |
-| **ESLint**                          | `npm run lint`                 | **0 errors** (1 pre-existing `react-refresh/only-export-components` warning in `FeaturedCarousel.tsx`) |
-| **Prettier Format Check**           | `npm run format:check`         |                                                                                             **Passed** |
-| **Production Build**                | `npm run build`                |                                                                             **Passed** (`api` & `web`) |
+| Check | Command | Verified Result |
+| :--- | :--- | ---: |
+| **Backend Unit Tests** | `npm run test:api:unit` | **19 passed** (5 files) |
+| **Backend Integration Tests** | `npm run test:api:integration` | **30 passed** (5 files) |
+| **Frontend Unit & Component Tests** | `npm run test:web` | **46 passed** (16 files) |
+| **Playwright E2E Tests** | `npm run test:e2e` | **6 passed** (3 specs) |
+| **TypeScript Typecheck** | `npm run typecheck` | **Passed** (`api` & `web`) |
+| **ESLint** | `npm run lint` | **0 errors** (1 pre-existing `react-refresh/only-export-components` warning in `FeaturedCarousel.tsx`) |
+| **Prettier Format Check** | `npm run format:check` | **Passed** |
+| **Production Build** | `npm run build` | **Passed** (`api` & `web`) |
 
 ---
 
 ## 8. Installation & Local Setup
 
 ### Prerequisites
-
 - Node.js 20+ and npm
 - A PostgreSQL 16+ database (or Supabase PostgreSQL project)
 
@@ -190,22 +188,22 @@ Interactive OpenAPI / Swagger documentation is available locally when the backen
 
 `http://localhost:4000/api/docs`
 
-| Method   | Endpoint                    | Access        | Description                                          |
-| :------- | :-------------------------- | :------------ | :--------------------------------------------------- |
-| `POST`   | `/api/auth/register`        | Public        | Register standard user (`role: 'user'`)              |
-| `POST`   | `/api/auth/login`           | Public        | Authenticate and receive JWT                         |
-| `GET`    | `/api/events`               | Authenticated | List upcoming events (`event_date > NOW()`)          |
-| `GET`    | `/api/events/search`        | Authenticated | Search/filter upcoming events                        |
-| `POST`   | `/api/events`               | Admin         | Create event                                         |
-| `PUT`    | `/api/events/:id`           | Admin         | Update event                                         |
-| `DELETE` | `/api/events/:id`           | Admin         | Delete event (`409` if bookings exist)               |
-| `POST`   | `/api/events/:id/add-seats` | Admin         | Atomically add seats                                 |
-| `POST`   | `/api/events/:id/book`      | Authenticated | Book tickets atomically (`SELECT ... FOR UPDATE`)    |
-| `GET`    | `/api/bookings/me`          | Authenticated | List current user's bookings                         |
-| `GET`    | `/api/bookings/:id/tickets` | Owner         | Retrieve signed QR credentials for confirmed booking |
-| `POST`   | `/api/bookings/:id/cancel`  | Owner         | Cancel pre-start booking and restore seats           |
-| `GET`    | `/api/admin/overview`       | Admin         | Real-time event & booking metrics                    |
-| `GET`    | `/api/admin/bookings`       | Admin         | Customer bookings across events                      |
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Public | Register standard user (`role: 'user'`) |
+| `POST` | `/api/auth/login` | Public | Authenticate and receive JWT |
+| `GET` | `/api/events` | Authenticated | List upcoming events (`event_date > NOW()`) |
+| `GET` | `/api/events/search` | Authenticated | Search/filter upcoming events |
+| `POST` | `/api/events` | Admin | Create event |
+| `PUT` | `/api/events/:id` | Admin | Update event |
+| `DELETE` | `/api/events/:id` | Admin | Delete event (`409` if bookings exist) |
+| `POST` | `/api/events/:id/add-seats` | Admin | Atomically add seats |
+| `POST` | `/api/events/:id/book` | Authenticated | Book tickets atomically (`SELECT ... FOR UPDATE`) |
+| `GET` | `/api/bookings/me` | Authenticated | List current user's bookings |
+| `GET` | `/api/bookings/:id/tickets` | Owner | Retrieve signed QR credentials for confirmed booking |
+| `POST` | `/api/bookings/:id/cancel` | Owner | Cancel pre-start booking and restore seats |
+| `GET` | `/api/admin/overview` | Admin | Real-time event & booking metrics |
+| `GET` | `/api/admin/bookings` | Admin | Customer bookings across events |
 
 ---
 

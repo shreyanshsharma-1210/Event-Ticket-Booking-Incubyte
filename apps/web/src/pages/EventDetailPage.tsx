@@ -17,6 +17,8 @@ import { Spinner } from '../components/ui/Spinner';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useToast } from '../components/ui/toast-context';
 
+const MAX_TICKETS_PER_BOOKING = 5;
+
 export function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { token } = useAuth();
@@ -29,6 +31,7 @@ export function EventDetailPage() {
 
   const [tickets, setTickets] = useState(1);
   const [bookingError, setBookingError] = useState<string | null>(null);
+  const [maxTicketsModalOpen, setMaxTicketsModalOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingItem | null>(null);
@@ -90,6 +93,10 @@ export function EventDetailPage() {
       setBookingError('Ticket quantity must be at least 1.');
       return;
     }
+    if (tickets > MAX_TICKETS_PER_BOOKING) {
+      setMaxTicketsModalOpen(true);
+      return;
+    }
     if (tickets > event.seatsAvailable) {
       setBookingError(`Only ${event.seatsAvailable} seats remain.`);
       return;
@@ -105,6 +112,11 @@ export function EventDetailPage() {
     if (!Number.isInteger(tickets) || tickets < 1) {
       setBookingError('Ticket quantity must be at least 1.');
       setReviewOpen(false);
+      return;
+    }
+    if (tickets > MAX_TICKETS_PER_BOOKING) {
+      setReviewOpen(false);
+      setMaxTicketsModalOpen(true);
       return;
     }
     if (tickets > event.seatsAvailable) {
@@ -307,7 +319,13 @@ export function EventDetailPage() {
                     type="button"
                     aria-label="Increase tickets"
                     disabled={!canBook || tickets >= event.seatsAvailable || submitting}
-                    onClick={() => setTickets((q) => Math.min(event.seatsAvailable, q + 1))}
+                    onClick={() => {
+                      if (tickets >= MAX_TICKETS_PER_BOOKING) {
+                        setMaxTicketsModalOpen(true);
+                        return;
+                      }
+                      setTickets((q) => Math.min(event.seatsAvailable, q + 1));
+                    }}
                     className="p-2.5 pr-3.5 text-[var(--ep-text-primary)] hover:bg-[var(--ep-bg-subtle)] disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -345,7 +363,11 @@ export function EventDetailPage() {
 
               <button
                 type="button"
-                disabled={!canBook || submitting || tickets > event.seatsAvailable}
+                disabled={
+                  !canBook ||
+                  submitting ||
+                  (tickets > event.seatsAvailable && event.seatsAvailable <= MAX_TICKETS_PER_BOOKING)
+                }
                 onClick={handleOpenReview}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ep-accent)] px-6 text-xs font-semibold tracking-[0.06em] text-[var(--ep-accent-contrast)] hover:bg-[var(--ep-accent-hover)] disabled:cursor-not-allowed disabled:opacity-45 transition-colors"
               >
@@ -414,6 +436,35 @@ export function EventDetailPage() {
           </div>
         </section>
       )}
+
+      {/* Max Tickets Limit Dialog */}
+      <Modal
+        open={maxTicketsModalOpen}
+        onClose={() => {
+          setMaxTicketsModalOpen(false);
+          setTickets((q) => Math.min(q, MAX_TICKETS_PER_BOOKING));
+        }}
+        title="Ticket Limit Reached"
+        subtitle={`Maximum ${MAX_TICKETS_PER_BOOKING} tickets per booking`}
+      >
+        <div className="space-y-5">
+          <p className="text-sm text-[var(--ep-text-secondary)]">
+            Not more than {MAX_TICKETS_PER_BOOKING} tickets can be bought at a time.
+          </p>
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMaxTicketsModalOpen(false);
+                setTickets((q) => Math.min(q, MAX_TICKETS_PER_BOOKING));
+              }}
+              className="h-11 rounded-full bg-[var(--ep-accent)] px-7 text-xs font-semibold tracking-[0.06em] text-[var(--ep-accent-contrast)] hover:bg-[var(--ep-accent-hover)] transition-colors"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Booking Review Dialog */}
       <Modal

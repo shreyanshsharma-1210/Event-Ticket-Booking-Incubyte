@@ -1,5 +1,16 @@
 import { ConflictError, ForbiddenError, ValidationError } from '../../common/errors.js';
 
+export const MAX_TICKETS_PER_BOOKING = 5;
+
+export function assertMaxTicketsPerBooking(tickets: number): void {
+  if (tickets > MAX_TICKETS_PER_BOOKING) {
+    throw new ValidationError(
+      `Not more than ${MAX_TICKETS_PER_BOOKING} tickets can be bought at a time.`,
+      'MAX_TICKETS_EXCEEDED',
+    );
+  }
+}
+
 /**
  * Parses a decimal price string (e.g. "19.99") into exact integer cents
  * without floating-point arithmetic.

@@ -382,23 +382,40 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
     expect(bookingRow.rows[0]?.status).toBe('confirmed');
   });
 
-  it('allows booking more than 5 tickets when inventory permits (assessment-compliant)', async () => {
+  it('allows booking 4 or 5 tickets and rejects booking 6 tickets (maximum 5 per booking)', async () => {
     const event = await createEvent({ ticketPrice: 12.5, seatsAvailable: 15 });
 
-    const res = await request(app)
+    const res4 = await request(app)
       .post(`/api/events/${event.id}/book`)
       .set('Authorization', `Bearer ${user1Token}`)
-      .send({ tickets: 7 });
+      .send({ tickets: 4 });
 
-    expect(res.status).toBe(201);
-    expect(res.body.booking.tickets).toBe(7);
-    expect(res.body.booking.totalPrice).toBe(87.5);
+    expect(res4.status).toBe(201);
+    expect(res4.body.booking.tickets).toBe(4);
+    expect(res4.body.booking.totalPrice).toBe(50);
+
+    const res5 = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${user2Token}`)
+      .send({ tickets: 5 });
+
+    expect(res5.status).toBe(201);
+    expect(res5.body.booking.tickets).toBe(5);
+    expect(res5.body.booking.totalPrice).toBe(62.5);
+
+    const res6 = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 6 });
+
+    expect(res6.status).toBe(400);
+    expect(res6.body.error.message).toMatch(/not more than 5 tickets/i);
 
     const seatsRes = await pool.query<{ seats_available: number }>(
       'SELECT seats_available FROM events WHERE id = $1',
       [event.id],
     );
-    expect(seatsRes.rows[0]?.seats_available).toBe(8);
+    expect(seatsRes.rows[0]?.seats_available).toBe(6);
   });
 
   it('rejects booking a sold-out event (0 seats) while keeping it visible in GET /api/events', async () => {
@@ -421,9 +438,9 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
     expect(found?.seatsAvailable).toBe(0);
   });
 
-  it('retrieves individual signed QR tickets for owner, supports 9-ticket bookings, blocks other users, and invalidates cancelled tickets', async () => {
+  it('retrieves individual signed QR tickets for owner, supports 5-ticket bookings, blocks other users, and invalidates cancelled tickets', async () => {
     const event = await createEvent({
-      name: 'Nine Ticket Gala',
+      name: 'Five Ticket Gala',
       ticketPrice: 499,
       seatsAvailable: 20,
     });
@@ -431,7 +448,7 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
     const bookRes = await request(app)
       .post(`/api/events/${event.id}/book`)
       .set('Authorization', `Bearer ${user1Token}`)
-      .send({ tickets: 9 });
+      .send({ tickets: 5 });
     expect(bookRes.status).toBe(201);
     const bookingId = bookRes.body.booking.id as string;
 
@@ -445,14 +462,14 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
       .set('Authorization', `Bearer ${user2Token}`);
     expect(otherUserRes.status).toBe(403);
 
-    // Owner -> 200 with 9 unique valid QR tickets
+    // Owner -> 200 with 5 unique valid QR tickets
     const ownerRes = await request(app)
       .get(`/api/bookings/${bookingId}/tickets`)
       .set('Authorization', `Bearer ${user1Token}`);
     expect(ownerRes.status).toBe(200);
     expect(ownerRes.body.booking.id).toBe(bookingId);
     expect(ownerRes.body.booking.status).toBe('confirmed');
-    expect(ownerRes.body.tickets).toHaveLength(9);
+    expect(ownerRes.body.tickets).toHaveLength(5);
 
     const ticketNumbers = new Set(
       (ownerRes.body.tickets as Array<{ ticketNumber: string }>).map((t) => t.ticketNumber),
@@ -460,8 +477,8 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
     const qrTokens = new Set(
       (ownerRes.body.tickets as Array<{ qrToken: string | null }>).map((t) => t.qrToken),
     );
-    expect(ticketNumbers.size).toBe(9);
-    expect(qrTokens.size).toBe(9);
+    expect(ticketNumbers.size).toBe(5);
+    expect(qrTokens.size).toBe(5);
     for (const t of ownerRes.body.tickets as Array<{
       ticketNumber: string;
       status: string;
