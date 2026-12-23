@@ -407,4 +407,57 @@ describe('Feature 8 — Booking & confirmation', () => {
 
     fetchSpy.mockRestore();
   });
+
+  it('keeps paused event visible and shows a popup when user tries to book tickets', async () => {
+    seedSession();
+    const user = userEvent.setup();
+    const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          events: [
+            {
+              id: 'e1',
+              eventCode: 'CON-1',
+              name: 'Neon Symphony',
+              venue: 'Bengaluru Dome',
+              category: 'concert',
+              eventDate: future,
+              ticketPrice: 25,
+              seatsAvailable: 10,
+              isPaused: true,
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/events/e1']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/events/:id" element={<EventDetailPage />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Neon Symphony' })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /^book tickets$/i }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent(/booking is currently paused for this event/i);
+    expect(dialog).not.toHaveTextContent(/review your booking/i);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: /^ok$/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fetchSpy.mockRestore();
+  });
 });

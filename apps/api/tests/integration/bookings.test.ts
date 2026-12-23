@@ -508,4 +508,40 @@ describe('Bookings, History, Cancellation & Concurrency integration', () => {
       expect(t.qrToken).toBeNull();
     }
   });
+
+  it('rejects booking attempts for a paused event and allows booking once resumed', async () => {
+    const event = await createEvent({ ticketPrice: 30, seatsAvailable: 10 });
+
+    const pauseRes = await request(app)
+      .patch(`/api/events/${event.id}/pause`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isPaused: true });
+    expect(pauseRes.status).toBe(200);
+
+    const pausedBook = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 2 });
+    expect(pausedBook.status).toBe(409);
+    expect(pausedBook.body.error.code).toBe('EVENT_PAUSED');
+    expect(pausedBook.body.error.message).toMatch(/booking is currently paused for this event/i);
+
+    const dbSeats = await pool.query<{ seats_available: number }>(
+      'SELECT seats_available FROM events WHERE id = $1',
+      [event.id],
+    );
+    expect(dbSeats.rows[0]?.seats_available).toBe(10);
+
+    const resumeRes = await request(app)
+      .patch(`/api/events/${event.id}/pause`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isPaused: false });
+    expect(resumeRes.status).toBe(200);
+
+    const resumedBook = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 2 });
+    expect(resumedBook.status).toBe(201);
+  });
 });

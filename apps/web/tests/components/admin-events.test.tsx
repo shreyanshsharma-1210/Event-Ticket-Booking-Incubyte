@@ -285,4 +285,141 @@ describe('Feature 10 — Admin event management', () => {
 
     fetchSpy.mockRestore();
   });
+
+  it('shows Pause button alongside Edit and Delete and toggles event pause state', async () => {
+    seedAdminSession();
+    const user = userEvent.setup();
+    const future = new Date(Date.now() + 86_400_000 * 5).toISOString();
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            events: [
+              {
+                id: 'e1',
+                eventCode: 'CON-1',
+                name: 'Existing Event',
+                venue: 'Main Hall',
+                category: 'concert',
+                eventDate: future,
+                ticketPrice: 40,
+                seatsAvailable: 10,
+                isPaused: false,
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            overview: {
+              totalEvents: 1,
+              upcomingEvents: 1,
+              soldOutEvents: 0,
+              totalBookings: 0,
+              confirmedBookings: 0,
+              cancelledBookings: 0,
+              totalTicketsBooked: 0,
+              confirmedSalesTotal: 0,
+              eventBookingCounts: {},
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ bookings: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      // Pause event
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            event: {
+              id: 'e1',
+              eventCode: 'CON-1',
+              name: 'Existing Event',
+              venue: 'Main Hall',
+              category: 'concert',
+              eventDate: future,
+              ticketPrice: 40,
+              seatsAvailable: 10,
+              isPaused: true,
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      // Resume event
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            event: {
+              id: 'e1',
+              eventCode: 'CON-1',
+              name: 'Existing Event',
+              venue: 'Main Hall',
+              category: 'concert',
+              eventDate: future,
+              ticketPrice: 40,
+              seatsAvailable: 10,
+              isPaused: false,
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AdminEventsPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Existing Event')).toBeInTheDocument();
+    });
+
+    const pauseBtn = screen.getByRole('button', { name: /^pause$/i });
+    expect(pauseBtn).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^edit$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^delete$/i })).toBeInTheDocument();
+
+    await user.click(pauseBtn);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^resume$/i })).toBeInTheDocument();
+    });
+    expect(screen.getByText(/paused/i)).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/\/events\/e1\/pause$/),
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ isPaused: true }),
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: /^resume$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^pause$/i })).toBeInTheDocument();
+    });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringMatching(/\/events\/e1\/pause$/),
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ isPaused: false }),
+      }),
+    );
+
+    fetchSpy.mockRestore();
+  });
 });

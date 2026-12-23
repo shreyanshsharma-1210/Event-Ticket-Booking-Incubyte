@@ -46,6 +46,9 @@ describe('Bookings unit & domain rules', () => {
     expect(() => assertEventBookable(future, 5, 2)).not.toThrow();
     expect(() => assertEventBookable(past, 5, 2)).toThrow(/started|past/i);
     expect(() => assertEventBookable(future, 1, 2)).toThrow(/insufficient|seats/i);
+    expect(() => assertEventBookable(future, 5, 2, Date.now(), true)).toThrow(
+      /booking is currently paused for this event/i,
+    );
   });
 
   it('enforces cancellation rules (owner, confirmed status, before event start)', () => {
@@ -141,5 +144,35 @@ describe('Bookings unit & domain rules', () => {
     expect((mockPool.connect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(
       connectCallsBefore6,
     );
+  });
+
+  it('rejects booking when the locked event is paused without decrementing seats', async () => {
+    const mockClient = {
+      query: vi.fn().mockResolvedValue({ rows: [] }),
+      release: vi.fn(),
+    } as unknown as PoolClient;
+    const mockPool = {
+      connect: vi.fn().mockResolvedValue(mockClient),
+    } as unknown as Pool;
+
+    const mockRepo = {
+      lockEventForBooking: vi.fn().mockResolvedValue({
+        id: 'evt-paused',
+        event_date: new Date(Date.now() + 86_400_000),
+        ticket_price: '20.00',
+        seats_available: 10,
+        is_paused: true,
+      }),
+      decrementEventSeats: vi.fn(),
+      insertBooking: vi.fn(),
+    } as unknown as BookingsRepository;
+
+    const service = new BookingsService(mockPool, mockRepo);
+
+    await expect(service.bookTickets('user-1', 'evt-paused', 2)).rejects.toThrow(
+      /booking is currently paused for this event/i,
+    );
+    expect(mockRepo.decrementEventSeats).not.toHaveBeenCalled();
+    expect(mockRepo.insertBooking).not.toHaveBeenCalled();
   });
 });

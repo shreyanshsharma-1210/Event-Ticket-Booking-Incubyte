@@ -360,4 +360,59 @@ describe('Events CRUD, Search & Add-Seats integration', () => {
     );
     expect(dbSeats.rows[0]?.seats_available).toBe(60);
   });
+
+  it('allows admin to pause and resume an event while keeping it visible to users', async () => {
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'PAUSE-001',
+        name: 'Holdable Concert',
+        venue: 'Grand Hall',
+        category: 'concert',
+        eventDate: futureDate(8),
+        ticketPrice: 35,
+        seatsAvailable: 20,
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.event.isPaused).toBe(false);
+    const eventId = created.body.event.id as string;
+
+    const userAttempt = await request(app)
+      .patch(`/api/events/${eventId}/pause`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ isPaused: true });
+    expect(userAttempt.status).toBe(403);
+
+    const pausedRes = await request(app)
+      .patch(`/api/events/${eventId}/pause`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isPaused: true });
+    expect(pausedRes.status).toBe(200);
+    expect(pausedRes.body.event.isPaused).toBe(true);
+
+    // Paused event must remain visible in user-facing GET /api/events and /api/events/search
+    const listRes = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.events).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: eventId, isPaused: true })]),
+    );
+
+    const searchRes = await request(app)
+      .get('/api/events/search?name=Holdable')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(searchRes.status).toBe(200);
+    expect(searchRes.body.events).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: eventId, isPaused: true })]),
+    );
+
+    const resumedRes = await request(app)
+      .patch(`/api/events/${eventId}/pause`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isPaused: false });
+    expect(resumedRes.status).toBe(200);
+    expect(resumedRes.body.event.isPaused).toBe(false);
+  });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addSeatsSchema,
   createEventSchema,
+  pauseEventSchema,
   searchEventsQuerySchema,
   updateEventSchema,
 } from '../../src/modules/events/events.validation.js';
@@ -98,5 +99,12 @@ describe('Events validation unit tests', () => {
         endDate: '2026-12-20T00:00:00.000Z',
       }),
     ).toThrow();
+  });
+
+  it('validates pauseEventSchema requiring a boolean isPaused flag', () => {
+    expect(pauseEventSchema.parse({ isPaused: true })).toEqual({ isPaused: true });
+    expect(pauseEventSchema.parse({ isPaused: false })).toEqual({ isPaused: false });
+    expect(() => pauseEventSchema.parse({})).toThrow();
+    expect(() => pauseEventSchema.parse({ isPaused: 'true' })).toThrow();
   });
 });
